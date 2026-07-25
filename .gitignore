@@ -1,0 +1,20 @@
+# Dependencies and package manager state.
+node_modules/
+.pnpm-data/
+
+# Build output.
+dist/
+
+# Local env files.
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Cloudflare local state.
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# OS/editor noise.
+.DS_Store
