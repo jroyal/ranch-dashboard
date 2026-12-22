@@ -79,11 +79,11 @@ function Range({ day, min, max }: { day: WeeklyDay; min: number; max: number }) 
   const { low, high } = day
   if (low == null && high == null)
     return <span className="text-xs text-muted-foreground">Unavailable</span>
-  const left = ((Math.min(low ?? high!, high ?? low!) - min) / (max - min)) * 100
-  const right = ((Math.max(low ?? high!, high ?? low!) - min) / (max - min)) * 100
-  const width = right - left
-  const partial = low == null || high == null
-  const compact = width < 42 || (low != null && high != null && low > high)
+  // Reserve space for the labels at both ends of the shared temperature scale.
+  const inset = (distance: number) => `calc((100% - 4.5rem) * ${distance / (max - min)})`
+  const start = Math.min(low ?? high!, high ?? low!)
+  const end = Math.max(low ?? high!, high ?? low!)
+  const single = low == null || high == null || low === high
   const warm = (high ?? low!) >= 82
   return (
     <div
@@ -91,32 +91,23 @@ function Range({ day, min, max }: { day: WeeklyDay; min: number; max: number }) 
       role="img"
       aria-label={`Low ${low == null ? "unavailable" : low + " degrees Fahrenheit"}, high ${high == null ? "unavailable" : high + " degrees Fahrenheit"}`}
     >
+      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted/60" />
       <div
-        className={`absolute inset-x-0 h-1 rounded-full bg-muted/60 ${compact ? "bottom-1" : "top-1/2"}`}
-      />
-      <div
-        className={`absolute rounded-xl ${compact ? "bottom-0.5 h-2" : "top-0 h-full"} ${warm ? "bg-[#ffa36f]" : "bg-[#ffe08a]"} text-[#241a11]`}
-        style={{
-          left: `${left}%`,
-          width: `${width}%`,
-          minWidth: partial || compact ? 4 : undefined,
-        }}
+        className={`absolute flex h-full items-center rounded-xl px-2 text-sm font-semibold tabular-nums text-[#241a11] ${single ? "justify-center" : "justify-between"} ${warm ? "bg-[#ffa36f]" : "bg-[#ffe08a]"}`}
+        style={{ left: inset(start - min), right: inset(max - end) }}
       >
-        {!compact && (
-          <div className="flex h-full items-center justify-between gap-1 px-2 text-sm font-semibold tabular-nums">
-            <span>{low}°</span>
-            <span>{high}°</span>
-          </div>
+        {single ? (
+          <span>
+            {low == null ? "High " : high == null ? "Low " : ""}
+            {start}°
+          </span>
+        ) : (
+          <>
+            <span>{start}°</span>
+            <span>{end}°</span>
+          </>
         )}
       </div>
-      {compact && (
-        <span
-          className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-semibold tabular-nums"
-          style={{ left: `clamp(2.25rem, ${(left + right) / 2}%, calc(100% - 2.25rem))` }}
-        >
-          {partial ? (low == null ? `H ${high}°` : `L ${low}°`) : `${low}°–${high}°`}
-        </span>
-      )}
     </div>
   )
 }

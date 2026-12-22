@@ -51,3 +51,7 @@ Independent browser review confirmed both chart lines at 320, 390, and 1440 pixe
 The detailed charts and history tabs passed phone checks. The change is in local preview only.
 
 Weather hides barometric pressure and empty sensor groups. Pressure collection continues. All 20 tests, checks, and the build passed.
+
+Mobile navigation now opens from the left edge or the menu button. Desktop navigation stays visible.
+Browser touch tests confirmed swipe gestures in both directions. The weekly forecast uses equal bar heights.
+All 20 tests, checks, and the build passed. Labels fit at 320, 402, and 1440 pixels.
