@@ -50,11 +50,6 @@ export function DashboardShell() {
         <Navigation dark={dark} toggleTheme={toggleTheme} />
       </aside>
       <Drawer.Root open={open} onOpenChange={setOpen} swipeDirection="left">
-        {/* A click handler keeps touch hit-testing on the edge instead of nearby card buttons. */}
-        <Drawer.SwipeArea
-          onClick={(event) => event.stopPropagation()}
-          className="fixed inset-y-0 left-0 z-30 w-4 md:hidden"
-        />
         <Drawer.Trigger
           aria-label="Open navigation"
           className="absolute top-4 left-3 z-10 grid size-11 place-items-center rounded-xl border bg-card text-foreground focus-visible:outline-2 md:hidden"

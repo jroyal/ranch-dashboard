@@ -52,8 +52,10 @@ The detailed charts and history tabs passed phone checks. The change is in local
 
 Weather hides barometric pressure and empty sensor groups. Pressure collection continues. All 20 tests, checks, and the build passed.
 
-Mobile navigation now opens from the left edge or the menu button. Desktop navigation stays visible.
-Browser touch tests confirmed swipe gestures in both directions. The weekly forecast uses equal bar heights.
+Mobile navigation opens only from the menu button. Desktop navigation stays visible.
+Touch emulation confirmed that a left-edge swipe leaves the menu closed. The weekly forecast uses equal bar heights.
 All 20 tests, checks, and the build passed. Labels fit at 320, 402, and 1440 pixels.
 
 Weekly temperatures use colored bars without background tracks. Mobile dark mode, all 20 tests, checks, and the build passed.
+
+The menu button and all three tap dismissal methods passed in Chromium touch emulation. All 20 tests, checks, and the build passed.
