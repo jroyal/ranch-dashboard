@@ -2,8 +2,8 @@
 
 | Workstream | Status | Scope |
 | --- | --- | --- |
-| Foundation | Active | Routing, shared shell, theme, and live overview |
-| Energy | Active | Energy dashboard extraction and polling |
+| Foundation | Active; QA pending | Routing, shared shell, theme, and live overview |
+| Energy | Active; QA pending | Energy dashboard extraction and polling; implementation `597de5b` |
 | Weather | Backlog | Weather information |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | Camera views |

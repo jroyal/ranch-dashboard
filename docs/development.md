@@ -14,8 +14,8 @@ Do not commit `.env.local` or credentials.
 ## Validate
 
 1. Run `pnpm build`.
-2. Run `pnpm exec oxlint`.
-3. Run `pnpm exec oxfmt --check .`.
+2. Run `pnpm check`.
+3. Check direct navigation to `/` and `/energy`.
 4. Check the affected routes and data states in a browser.
 
 The commands should complete without errors. If a check fails, correct the issue and run it again.

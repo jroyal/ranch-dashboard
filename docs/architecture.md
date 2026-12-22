@@ -7,5 +7,6 @@ Production requests use the same-origin `/api` path. Cloudflare routes API traff
 During local development, Vite proxies `/api` to `127.0.0.1:8765` by default.
 `VITE_API_BASE_URL` can select a different API endpoint.
 
-Foundation work introduces TanStack Router and TanStack Query. The shared shell provides navigation and theme controls.
-The overview and energy pages consume API data. See [workstreams](workstreams.md) for current status.
+TanStack Router serves the overview at `/` and energy at `/energy`. The shared shell provides navigation and theme controls.
+TanStack Query shares `/api/dashboard` data between the pages. It refreshes every five minutes while active.
+See [workstreams](workstreams.md) for current status.
