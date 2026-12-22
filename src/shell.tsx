@@ -58,10 +58,10 @@ export function DashboardShell() {
               key={to}
               to={to}
               activeOptions={{ exact: true }}
-              className="flex min-h-10 flex-1 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 text-xs font-medium sm:gap-3 sm:px-3 sm:text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-ring"
               activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
             >
-              <Icon aria-hidden="true" className="size-4" />
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
               {label}
             </Link>
           ))}
