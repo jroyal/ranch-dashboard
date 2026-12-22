@@ -2,15 +2,18 @@
 
 | Workstream | Status | Scope |
 | --- | --- | --- |
-| Foundation | Active; QA pending | Routing, shared shell, theme, and live overview; implementation `62165ac` |
-| Energy | Active; QA pending | Energy dashboard extraction and polling; implementation `597de5b` |
+| Foundation | Complete | Routing, shared shell, theme, and live overview; implementation `62165ac` |
+| Energy | Complete | Energy dashboard extraction and polling; implementation `597de5b` |
 | Weather | Backlog | Weather information |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | Camera views |
 | Map | Backlog | Ranch map |
 | Alerts | Backlog | Alert views |
 
-The manager confirms completion after implementation and independent review.
-Record the implementation and review commits here when confirmed.
+Independent QA passed against the live API and simulated HTTP 503 responses.
+QA checked keyboard tabs, theme persistence, and layouts at 320, 390, and 1440 pixels.
+A Playwright clock check confirmed the five-minute refresh. No deployment was made.
+
+Regression tests: `0408dbd`. Mobile chart fixes: `5514d5a` and `aa19d8c`.
 
 Shared formatting: `ebb1d27`.
