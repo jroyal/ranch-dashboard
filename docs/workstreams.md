@@ -59,3 +59,7 @@ All 20 tests, checks, and the build passed. Labels fit at 320, 402, and 1440 pix
 Weekly temperatures use colored bars without background tracks. Mobile dark mode, all 20 tests, checks, and the build passed.
 
 The menu button and all three tap dismissal methods passed in Chromium touch emulation. All 20 tests, checks, and the build passed.
+
+Weather sensor history uses graphs without raw reading tables. The station receipt time appears once.
+The Trailer card omits the location note. All 20 tests, checks, and the build passed.
+Mobile preview checks confirmed 15 charts and no tables with Trailer and the weather widgets open.

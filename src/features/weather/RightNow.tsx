@@ -107,11 +107,6 @@ function LocationTemperatures({
         {selected && (
           <>
             <h3 className="mb-2 font-semibold">{selected.name} history</h3>
-            {selected.stream === "temp_humidity:1" && (
-              <p className="mb-3 text-xs text-muted-foreground">
-                Channel 1 · Trailer location unconfirmed
-              </p>
-            )}
             <SensorDetails observation={observation} timezone={timezone} keys={selected.keys} />
           </>
         )}

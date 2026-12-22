@@ -217,6 +217,8 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   expect(screen.getByText("Barn history")).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: /Trailer.*77 °F/ }))
   expect(screen.queryByText("Barn history")).toBeNull()
+  expect(screen.queryByText(/location unconfirmed/i)).toBeNull()
+  expect(screen.getByText("Last 24 hours")).toBeTruthy()
   expect(screen.getByText("Temperature & humidity 2")).toBeTruthy()
   expect(screen.queryByText("Temperature & humidity 1")).toBeNull()
   await screen.findByRole("heading", { name: "Source-reported battery state code" })

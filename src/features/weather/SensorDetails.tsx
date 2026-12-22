@@ -116,9 +116,6 @@ function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: 
         <h3 className="font-medium">{sensor.label}</h3>
         <span className="font-semibold tabular-nums">{amount(latest, unit)}</span>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Last reading {dateTime(sensor.observed_at, timezone)}
-      </p>
       {sensor.metric === "vapor_pressure_deficit_kpa" && (
         <p className="text-sm text-muted-foreground">
           Higher numbers mean the air can draw more moisture from plants and soil. Lower numbers
@@ -126,9 +123,6 @@ function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: 
         </p>
       )}
       {direction && <WindCompass direction={latest} />}
-      <p className="text-xs text-muted-foreground">
-        Last 24 hours · {sensor.occupied_bins} of {sensor.expected_bins} intervals with data
-      </p>
       {observed.length < 2 ? (
         <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
           {observed.length === 0
@@ -167,31 +161,6 @@ function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: 
           )}
         </ChartContainer>
       )}
-      {observed.length > 0 && (
-        <details className="text-xs">
-          <summary className="cursor-pointer font-medium text-muted-foreground">
-            Historical readings ({observed.length})
-          </summary>
-          <div className="mt-2 max-h-48 overflow-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr>
-                  <th className="py-1">Local time</th>
-                  <th className="text-right">Reading</th>
-                </tr>
-              </thead>
-              <tbody>
-                {observed.map(({ time, value }) => (
-                  <tr key={time} className="border-t">
-                    <td className="py-1">{dateTime(new Date(time).toISOString(), timezone)}</td>
-                    <td className="text-right tabular-nums">{amount(value, unit)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      )}
     </section>
   )
 }
@@ -210,6 +179,7 @@ export function SensorDetails({
     return <p className="text-sm text-muted-foreground">No sensor history available.</p>
   return (
     <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+      <p className="col-span-full text-xs text-muted-foreground">Last 24 hours</p>
       {sensors.map((sensor) => (
         <SensorHistory key={sensor.key} sensor={sensor} timezone={timezone} />
       ))}
