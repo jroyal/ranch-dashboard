@@ -1,0 +1,146 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import App from "@/App"
+import type { DashboardData } from "@/types"
+
+const data: DashboardData = {
+  snapshot: {
+    source: "test",
+    sample_time_utc: "2026-12-22T00:00:00Z",
+    eg4_timestamp: null,
+    age_seconds: 60,
+    stale: false,
+    online: true,
+    solar_input_w: 1000,
+    load_w: 500,
+    battery_soc_pct: 90,
+    battery_charge_w: 100,
+    battery_discharge_w: 0,
+    battery_net_w: 100,
+    grid_w: 0,
+  },
+  today: { timezone: "UTC", date: "2026-12-22", points: [] },
+  daily: {
+    timezone: "UTC",
+    energy_counter_scale: 1,
+    energy_counter_scale_validated: true,
+    load_counter_candidates: [],
+    days: [],
+  },
+  monthly: { timezone: "UTC", months: [], ytd: [] },
+  battery: { timezone: "UTC", capacity_configured: false, days: [] },
+  quality: {
+    sample_count: 0,
+    first_sample_utc: null,
+    last_sample_utc: null,
+    latest_sample_age_seconds: null,
+    days: [],
+  },
+  unusual: {
+    timezone: "UTC",
+    top_solar_days: [],
+    low_solar_days: [],
+    high_load_days: [],
+    largest_load_spikes: [],
+    lowest_soc_days: [],
+    longest_gap_days: [],
+    solar_surplus_days: [],
+    solar_deficit_days: [],
+  },
+}
+
+let client: QueryClient
+const fetchMock = vi.fn<typeof fetch>()
+
+beforeEach(() => {
+  client = new QueryClient({ defaultOptions: { queries: { retryDelay: 0, gcTime: Infinity } } })
+  fetchMock.mockReset()
+  vi.stubGlobal("fetch", fetchMock)
+})
+
+afterEach(() => {
+  cleanup()
+  client.clear()
+  vi.unstubAllGlobals()
+})
+
+function renderEnergy() {
+  render(
+    <QueryClientProvider client={client}>
+      <App />
+    </QueryClientProvider>
+  )
+}
+
+function response(snapshot = data.snapshot) {
+  return Response.json({ ...data, snapshot })
+}
+
+describe("Energy dashboard", () => {
+  it("loads and refreshes the dashboard through the API", async () => {
+    fetchMock
+      .mockResolvedValueOnce(response())
+      .mockResolvedValueOnce(response({ ...data.snapshot, solar_input_w: 2000 }))
+    renderEnergy()
+    await screen.findByText("1 kW")
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/dashboard$/),
+      expect.objectContaining({
+        headers: { Accept: "application/json" },
+        signal: expect.any(AbortSignal),
+      })
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
+    await screen.findByText("2 kW")
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps the last successful data when a refresh fails and recovers on retry", async () => {
+    fetchMock.mockResolvedValueOnce(response())
+    renderEnergy()
+    await screen.findByText("1 kW")
+    fetchMock.mockImplementation(async () => new Response(null, { status: 503 }))
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
+    await screen.findByText("Refresh failed")
+    expect(screen.getByText("1 kW")).toBeTruthy()
+    expect(screen.getByText("Last reported fresh")).toBeTruthy()
+    expect(screen.getByText(/HTTP 503/)).toBeTruthy()
+
+    fetchMock.mockImplementation(async () => response({ ...data.snapshot, solar_input_w: 2000 }))
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
+    await screen.findByText("2 kW")
+    expect(screen.queryByText("Refresh failed")).toBeNull()
+  })
+
+  it("shows a warning for stale samples", async () => {
+    fetchMock.mockResolvedValueOnce(response({ ...data.snapshot, stale: true, age_seconds: 900 }))
+    renderEnergy()
+    await screen.findByText("Latest current-state sample is stale")
+    expect(screen.getByText("1 kW")).toBeTruthy()
+    expect(screen.getByText(/^Stale:/)).toBeTruthy()
+  })
+
+  it("shows an initial load failure without dashboard data", async () => {
+    fetchMock.mockImplementation(async () => new Response(null, { status: 503 }))
+    renderEnergy()
+    await screen.findByText("Dashboard data unavailable")
+    expect(screen.queryByText("Solar now")).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it("sets the five-minute polling and stale intervals", async () => {
+    fetchMock.mockResolvedValueOnce(response())
+    renderEnergy()
+    await screen.findByText("1 kW")
+    const query = client.getQueryCache().find({ queryKey: ["energy", "dashboard"] })
+    expect(query?.options).toMatchObject({
+      refetchInterval: 300_000,
+      staleTime: 300_000,
+      retry: 1,
+    })
+  })
+})
