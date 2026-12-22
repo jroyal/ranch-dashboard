@@ -82,7 +82,7 @@ export function DailyEnergyChart({ days }: { days: DailyRow[] }) {
   }
 
   return (
-    <ChartContainer config={energyChartConfig} className="h-[330px] w-full">
+    <ChartContainer config={energyChartConfig} className="h-[330px] w-full min-w-0 aspect-auto">
       <BarChart accessibilityLayer data={rows} margin={{ left: 0, right: 8, top: 8, bottom: 4 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd" />
@@ -122,7 +122,7 @@ export function BatteryHistoryChart({ days }: { days: DashboardData["battery"]["
   }
 
   return (
-    <ChartContainer config={batteryChartConfig} className="h-[300px] w-full">
+    <ChartContainer config={batteryChartConfig} className="h-[300px] w-full min-w-0 aspect-auto">
       <AreaChart accessibilityLayer data={rows} margin={{ left: 0, right: 8, top: 8, bottom: 4 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd" />
@@ -172,7 +172,7 @@ export function MonthlyEnergyChart({ data }: { data: DashboardData }) {
   }
 
   return (
-    <ChartContainer config={energyChartConfig} className="h-[330px] w-full">
+    <ChartContainer config={energyChartConfig} className="h-[330px] w-full min-w-0 aspect-auto">
       <BarChart accessibilityLayer data={rows} margin={{ left: 0, right: 8, top: 8, bottom: 4 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} />
@@ -209,7 +209,7 @@ export function YtdChart({ data }: { data: DashboardData }) {
   }
 
   return (
-    <ChartContainer config={ytdChartConfig} className="h-[330px] w-full">
+    <ChartContainer config={ytdChartConfig} className="h-[330px] w-full min-w-0 aspect-auto">
       <LineChart accessibilityLayer data={rows} margin={{ left: 0, right: 8, top: 8, bottom: 4 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd" />
@@ -257,7 +257,7 @@ export function QualityChart({ data }: { data: DashboardData }) {
   }
 
   return (
-    <ChartContainer config={qualityChartConfig} className="h-[330px] w-full">
+    <ChartContainer config={qualityChartConfig} className="h-[330px] w-full min-w-0 aspect-auto">
       <BarChart accessibilityLayer data={rows} margin={{ left: 0, right: 8, top: 8, bottom: 4 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} interval="preserveStartEnd" />

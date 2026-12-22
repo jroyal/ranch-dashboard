@@ -82,8 +82,8 @@ export function CurrentPowerChart({ snapshot }: { snapshot: Snapshot }) {
   const maxAbs = Math.max(0.5, ...rows.map((row) => Math.abs(row.value)))
 
   return (
-    <div className="grid min-w-0 gap-4 @min-[550px]:grid-cols-[minmax(0,1fr)_180px]">
-      <ChartContainer config={currentPowerConfig} className="h-[280px] w-full">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 @min-[550px]:grid-cols-[minmax(0,1fr)_180px]">
+      <ChartContainer config={currentPowerConfig} className="h-[280px] w-full min-w-0 aspect-auto">
         <BarChart
           accessibilityLayer
           data={rows}
@@ -118,8 +118,8 @@ export function BatteryGauge({ snapshot }: { snapshot: Snapshot }) {
   const data = [{ name: "SOC", value: soc, fill: "var(--chart-battery)" }]
 
   return (
-    <div className="relative min-h-[220px]">
-      <ChartContainer config={currentPowerConfig} className="h-[220px] w-full">
+    <div className="relative min-h-[220px] min-w-0">
+      <ChartContainer config={currentPowerConfig} className="h-[220px] w-full min-w-0 aspect-auto">
         <RadialBarChart
           data={data}
           startAngle={90}
@@ -164,7 +164,7 @@ export function TodayChart({ points, timezone }: { points: TodayPoint[]; timezon
   }))
 
   return (
-    <ChartContainer config={todayChartConfig} className="h-[340px] w-full">
+    <ChartContainer config={todayChartConfig} className="h-[340px] w-full min-w-0 aspect-auto">
       <LineChart accessibilityLayer data={rows} margin={{ left: 0, right: 0, top: 10, bottom: 4 }}>
         <CartesianGrid vertical={false} />
         <XAxis
