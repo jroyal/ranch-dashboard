@@ -201,7 +201,7 @@ export function TodayChart({ points, timezone }: { points: TodayPoint[]; timezon
             />
           }
         />
-        <ChartLegend content={<ChartLegendContent />} />
+        <ChartLegend content={<ChartLegendContent className="flex-wrap gap-x-3 gap-y-1" />} />
         <Line
           yAxisId="power"
           type="monotone"
