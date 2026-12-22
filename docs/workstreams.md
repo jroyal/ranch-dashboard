@@ -6,7 +6,7 @@
 | Energy | Complete | Energy dashboard extraction and polling; implementation `597de5b` |
 | Weather | Iterating on Outlook | Ranch observations and selectable Open-Meteo and NWS forecasts |
 | Overview expansion | Backlog | Additional overview information |
-| Cameras | Backlog | Camera views |
+| Cameras | Backlog | [Stealth Cam research](game-cameras.md) · Source reviewed. Live access untested. |
 | Map | Backlog | Ranch map |
 | Alerts | Backlog | Alert views |
 
