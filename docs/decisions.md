@@ -4,7 +4,7 @@
 - Use TanStack Router for routes and TanStack Query for server state.
 - Use a responsive shared shell for desktop and mobile navigation.
 - Use Oxlint and Oxfmt for linting and formatting.
-- The manager delegates implementation only to Terra and Sol. Use independent reviews.
+- The primary agent implements changes directly by default. Follow the [delegation and review guidance](../AGENTS.md) for significant or isolated work.
 - Keep commits scoped to the assigned work. Stage explicit paths before each commit.
 - Show independent forecast sources and their status. Do not combine their forecasts.
 - Keep both Weather layouts in local preview for owner feedback before selecting a direction.
