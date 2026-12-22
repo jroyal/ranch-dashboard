@@ -13,3 +13,4 @@
 - Use the provider's temperature limits. Show unavailable limits as missing.
 - Show measured ranch conditions in Right now. Keep provider forecasts in their own section.
 - Give each reporting sensor group a compact widget and measured history. Keep the additional sensors in an expandable group.
+- Preserve missing history readings as gaps. Show wind direction with a compass and separate history points.

@@ -18,13 +18,16 @@ Regression tests: `0408dbd`. Mobile chart fixes: `5514d5a` and `aa19d8c`.
 
 Shared formatting: `ebb1d27`.
 
-Weather validation passed: 10 frontend tests, checks and build, and 46 backend tests.
+Weather validation passed: 18 frontend tests, checks and build, and 47 backend tests.
 Independent mobile and desktop QA passed, including failure states. Owner feedback remains pending.
 Production does not yet serve Weather. No deployment was made.
 
 Outlook revision uses hourly temperature columns and daily range bars (`4d30ac7`).
-The build and all 15 frontend tests passed. Independent visual review remains in progress.
+Independent mobile and desktop visual review passed.
 
-Right now presents all 22 reported sensor types in expandable groups (`a7220fc`).
+Right now presents all 22 reported sensor types in expandable groups.
+Frontend commits: `240f4dd`, `d646993`, `a7220fc`, and `df7ea16`.
+Backend sensor series commit: `1b0919f`.
 The build, checks, and 18 frontend tests passed. Browser review checked 320, 390, and 1440 pixels in both themes.
-The owner preview remains local. No deployment was made.
+QA reverified wind behavior. The owner preview remains local, with feedback pending.
+No deployment was made.
