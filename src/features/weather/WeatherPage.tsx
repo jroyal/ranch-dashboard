@@ -1,20 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearch } from "@tanstack/react-router"
-import {
-  CalendarDays,
-  CloudSun,
-  Cloud,
-  CloudRain,
-  CloudSnow,
-  CloudFog,
-  CloudLightning,
-  Sun,
-  Moon,
-  CloudMoon,
-  RefreshCcw,
-  Wind,
-  Droplets,
-} from "lucide-react"
+import { CalendarDays, CloudSun, RefreshCcw, Wind, Droplets } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,29 +11,8 @@ import type { Forecast, Observation, WeatherData, WeatherLayout, WeatherStatus }
 import { parseLayout } from "./types"
 import { useWeather } from "./useWeather"
 
-function ConditionIcon({ summary, night }: { summary: string | null; night: boolean }) {
-  const description = summary?.toLowerCase() ?? ""
-  const Icon = /thunder|storm/.test(description)
-    ? CloudLightning
-    : /snow|sleet|ice/.test(description)
-      ? CloudSnow
-      : /rain|drizzle|shower/.test(description)
-        ? CloudRain
-        : /fog|mist/.test(description)
-          ? CloudFog
-          : /partly|mostly sunny/.test(description)
-            ? night
-              ? CloudMoon
-              : CloudSun
-            : /cloud|overcast/.test(description)
-              ? Cloud
-              : /clear|sunny/.test(description)
-                ? night
-                  ? Moon
-                  : Sun
-                : Cloud
-  return <Icon aria-hidden className="size-6 text-sky-700 dark:text-sky-300" />
-}
+import { WeeklyOutlook } from "./WeeklyOutlook"
+import { WeatherIcon } from "./WeatherIcon"
 
 function Status({ status }: { status: WeatherStatus }) {
   return (
@@ -91,8 +56,8 @@ function StationHeading({ observation, timezone }: { observation: Observation; t
 function StationOutlook({ observation, timezone }: { observation: Observation; timezone: string }) {
   const temp = observation.measurements.air_temperature_c?.value
   return (
-    <Card className="overflow-hidden bg-gradient-to-br from-sky-100 via-card to-card dark:from-sky-950">
-      <CardContent className="space-y-5 pt-2">
+    <Card className="overflow-hidden bg-gradient-to-br from-sky-100 via-card to-card dark:from-[#102b37] dark:via-[#142126] dark:to-[#0e1519]">
+      <CardContent className="space-y-3 pt-1">
         <StationHeading observation={observation} timezone={timezone} />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -112,14 +77,19 @@ function StationOutlook({ observation, timezone }: { observation: Observation; t
             </p>
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-4 border-t pt-4 sm:grid-cols-4">
-          {metrics.slice(3).map(({ key, label }) => (
-            <div key={key}>
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-1 font-medium tabular-nums">{measurement(observation, key)}</dd>
-            </div>
-          ))}
-        </dl>
+        <details className="border-t pt-2">
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+            Station details
+          </summary>
+          <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-4">
+            {metrics.slice(3).map(({ key, label }) => (
+              <div key={key}>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="mt-1 font-medium tabular-nums">{measurement(observation, key)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </CardContent>
     </Card>
   )
@@ -151,44 +121,6 @@ function ForecastHeading({ forecast, timezone }: { forecast: Forecast; timezone:
   )
 }
 
-function ForecastOutlook({ forecast, timezone }: { forecast: Forecast; timezone: string }) {
-  return (
-    <Card>
-      <CardContent className="space-y-4 pt-1">
-        <ForecastHeading forecast={forecast} timezone={timezone} />
-        {!forecast.periods.length && (
-          <p className="text-sm text-muted-foreground">No forecast periods available.</p>
-        )}
-        {forecast.periods.slice(0, 5).map((period) => (
-          <div key={period.start} className="grid gap-1 border-t pt-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="flex items-center gap-2 font-medium">
-                <ConditionIcon
-                  summary={period.summary}
-                  night={/night|tonight/i.test(period.name)}
-                />
-                {period.name}
-              </p>
-              <p className="text-lg font-semibold tabular-nums">
-                {forecast.source === "Open-Meteo" && (
-                  <span className="text-xs font-normal text-muted-foreground">High </span>
-                )}
-                {temperature(period.temperature_c)}
-              </p>
-            </div>
-            <p className="text-xs text-muted-foreground">{dateTime(period.start, timezone)}</p>
-            {period.summary && <p className="text-sm">{period.summary}</p>}
-            <p className="text-xs text-muted-foreground">
-              Rain {amount(period.precipitation_probability_pct, "%")} · Wind{" "}
-              {period.wind_speed ?? "—"}
-            </p>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  )
-}
-
 function upcomingHours(forecast: Forecast) {
   const now = Date.now()
   return forecast.hourly.filter((period) =>
@@ -197,69 +129,169 @@ function upcomingHours(forecast: Forecast) {
 }
 
 function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: string }) {
-  const periods = upcomingHours(forecast).slice(0, 6)
+  const periods = upcomingHours(forecast).slice(0, 24)
+  const values = periods.flatMap((period) =>
+    period.temperature_c == null ? [] : [period.temperature_c]
+  )
+  const min = values.length ? Math.min(...values) : 0
+  const max = values.length ? Math.max(...values) : 0
+  const range = Math.max(max - min, 1)
+  const dayKey = (value: string) => localTime(value, timezone, { month: "numeric", day: "numeric" })
+  const hours = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  })
   return (
-    <Card>
-      <CardContent className="space-y-3 pt-1">
-        <ForecastHeading forecast={forecast} timezone={timezone} />
-        {periods.length ? (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-            {periods.map((period) => (
-              <div key={period.start} className="rounded-lg border bg-muted/30 p-2.5 text-center">
-                <p className="text-xs text-muted-foreground">
-                  {localTime(period.start, timezone, { hour: "numeric" })}
-                </p>
-                <div className="my-2 flex justify-center">
-                  <ConditionIcon
-                    summary={period.summary}
-                    night={
-                      /night|tonight/i.test(period.name) ||
-                      /^(?:0[0-5]|2[1-3]):/.test(
-                        new Intl.DateTimeFormat("en-GB", {
-                          timeZone: timezone,
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          hourCycle: "h23",
-                        }).format(new Date(period.start))
-                      )
-                    }
-                  />
+    <section aria-labelledby="hourly-heading" className="min-w-0 space-y-3">
+      <div>
+        <h2 id="hourly-heading" className="text-2xl font-semibold tracking-tight">
+          Next 24 hours
+        </h2>
+        <p className="text-sm text-muted-foreground">Hourly temperature · °F</p>
+      </div>
+      {periods.length ? (
+        <div
+          tabIndex={0}
+          aria-label="Hourly forecast, scroll for more"
+          className="overflow-x-auto rounded-lg pb-3 focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <div className="flex w-max items-end gap-1 pr-3">
+            {periods.map((period, index) => {
+              const value = period.temperature_c
+              const fahrenheit = value == null ? null : (value * 9) / 5 + 32
+              const height = value == null ? 0 : 40 + (60 * (value - min)) / range
+              const color =
+                fahrenheit == null
+                  ? "#6b7280"
+                  : fahrenheit < 32
+                    ? "#a9c9fa"
+                    : fahrenheit < 60
+                      ? "#43e2ce"
+                      : fahrenheit < 80
+                        ? "#ffe18a"
+                        : "#ffa77e"
+              const dayChanged =
+                index > 0 && dayKey(period.start) !== dayKey(periods[index - 1].start)
+              const hour = Number(hours.format(new Date(period.start)))
+              return (
+                <div key={period.start} className="flex items-end gap-1">
+                  {dayChanged && (
+                    <div
+                      className="relative self-stretch w-8 shrink-0"
+                      aria-label={localTime(period.start, timezone, { weekday: "long" })}
+                    >
+                      <div className="absolute inset-y-1 left-1/2 w-px bg-fuchsia-500/70" />
+                      <span className="absolute top-[128px] left-1/2 -translate-x-1/2 rounded border border-fuchsia-400 bg-background px-1 text-[10px] text-fuchsia-700 dark:text-fuchsia-300">
+                        {localTime(period.start, timezone, { weekday: "short" })}
+                      </span>
+                    </div>
+                  )}
+                  <div
+                    className="w-11 shrink-0 text-center sm:w-12"
+                    aria-label={`${dateTime(period.start, timezone)}, ${temperature(value)}, ${period.summary ?? "Unknown condition"}, rain ${amount(period.precipitation_probability_pct, "%")}`}
+                  >
+                    <div className="flex h-[125px] items-end justify-center">
+                      {value == null ? (
+                        <div className="text-xs text-muted-foreground">—</div>
+                      ) : (
+                        <div
+                          className="w-full rounded-t-[10px] pt-1.5 text-[15px] leading-none font-semibold text-zinc-900 tabular-nums"
+                          style={{ height: `${height}%`, backgroundColor: color }}
+                        >
+                          {Math.round((value * 9) / 5 + 32)}°
+                        </div>
+                      )}
+                    </div>
+                    <p className="mt-1.5 text-xs font-medium">
+                      {localTime(period.start, timezone, { hour: "numeric" })}
+                    </p>
+                    <div className="mt-2 flex justify-center">
+                      <WeatherIcon
+                        summary={period.summary}
+                        night={
+                          period.is_daytime == null ? hour < 6 || hour >= 20 : !period.is_daytime
+                        }
+                        className="size-10"
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-sky-700 dark:text-cyan-300 tabular-nums">
+                      {amount(period.precipitation_probability_pct, "%")}
+                    </p>
+                  </div>
                 </div>
-                <p className="my-2 text-base font-semibold tabular-nums">
-                  {temperature(period.temperature_c)}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Rain {amount(period.precipitation_probability_pct, "%")}
-                </p>
-              </div>
-            ))}
+              )
+            })}
           </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">No hourly forecasts available.</p>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">No hourly forecasts available.</p>
+      )}
+    </section>
   )
 }
 
 function Outlook({ data }: { data: WeatherData }) {
+  const [source, setSource] = useState<keyof WeatherData["forecasts"]>(() => {
+    const saved = localStorage.getItem("ranch-weather-source")
+    if (saved === "nws" || saved === "open_meteo") return saved
+    return data.forecasts.open_meteo.status === "unavailable" &&
+      data.forecasts.nws.status !== "unavailable"
+      ? "nws"
+      : "open_meteo"
+  })
+  const forecast = data.forecasts[source]
+  function selectSource(next: keyof WeatherData["forecasts"]) {
+    setSource(next)
+    localStorage.setItem("ranch-weather-source", next)
+  }
   return (
     <div className="space-y-6">
       <StationOutlook observation={data.observation} timezone={data.timezone} />
-      <section aria-label="Next six hours" className="space-y-3">
-        <h2 className="text-xl font-semibold">Next six hours</h2>
-        {Object.values(data.forecasts).map((forecast) => (
-          <HourlyStrip key={forecast.source} forecast={forecast} timezone={data.timezone} />
-        ))}
-      </section>
-      <section aria-labelledby="outlook-heading" className="space-y-3">
-        <h2 id="outlook-heading" className="text-xl font-semibold">
-          Forecast outlook
-        </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          {Object.values(data.forecasts).map((forecast) => (
-            <ForecastOutlook key={forecast.source} forecast={forecast} timezone={data.timezone} />
-          ))}
+      <section
+        aria-label="Forecast"
+        className="-mx-4 min-w-0 space-y-8 bg-card px-5 py-5 sm:mx-0 sm:rounded-2xl sm:border sm:px-6 dark:bg-black"
+      >
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-semibold tracking-tight">{forecast.source} forecast</h2>
+            <Status status={forecast.status} />
+          </div>
+          <div role="group" aria-label="Forecast source" className="flex flex-wrap gap-2">
+            {(["open_meteo", "nws"] as const).map((key) => (
+              <Button
+                key={key}
+                aria-pressed={source === key}
+                variant="outline"
+                className={
+                  source === key
+                    ? "rounded-full border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-300 dark:bg-amber-300/10 dark:text-amber-200"
+                    : "rounded-full"
+                }
+                onClick={() => selectSource(key)}
+              >
+                {data.forecasts[key].source}
+              </Button>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Forecast fetched {dateTime(forecast.fetched_at, data.timezone)}
+          </p>
+          {forecast.error && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {forecast.error}
+            </p>
+          )}
+        </div>
+        <HourlyStrip forecast={forecast} timezone={data.timezone} />
+        <WeeklyOutlook forecast={forecast} timezone={data.timezone} />
+        <div className="flex justify-center">
+          <a
+            className="rounded-full border border-amber-500 px-4 py-2 text-sm text-amber-800 dark:border-amber-200 dark:text-amber-200"
+            href={forecast.attribution_url}
+          >
+            Source: {forecast.source}
+          </a>
         </div>
       </section>
     </div>
