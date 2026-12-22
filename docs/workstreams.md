@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Foundation | Complete | Routing, shared shell, theme, and live overview; implementation `62165ac` |
 | Energy | Complete | Energy dashboard extraction and polling; implementation `597de5b` |
-| Weather | Outlook revision in progress; owner feedback pending | Ranch observations and two forecast layouts; implementation `9f6d055` |
+| Weather | Outlook revision; owner feedback pending | Ranch observations and two forecast layouts; implementation `9f6d055` |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | Camera views |
 | Map | Backlog | Ranch map |
@@ -21,3 +21,6 @@ Shared formatting: `ebb1d27`.
 Weather validation passed: 10 frontend tests, checks and build, and 46 backend tests.
 Independent mobile and desktop QA passed, including failure states. Owner feedback remains pending.
 Production does not yet serve Weather. No deployment was made.
+
+Outlook revision uses hourly temperature columns and daily range bars (`4d30ac7`).
+The build and all 15 frontend tests passed. Independent visual review remains in progress.
