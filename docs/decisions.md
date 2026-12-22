@@ -13,3 +13,5 @@
 - Show measured ranch conditions in Right now. Keep provider forecasts in their own section.
 - Give each reporting sensor group a compact widget and measured history. Keep the additional sensors in an expandable group.
 - Preserve missing history readings as gaps. Show wind direction with a compass and separate history points.
+- Use the outdoor array for Outdoor and the Ecowitt hub for Barn.
+- Use temperature and humidity channel 1 for Trailer until the owner confirms its location.

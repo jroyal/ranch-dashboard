@@ -34,3 +34,6 @@ No deployment was made.
 
 Outlook is the only Weather view. All 16 remaining tests, code checks, and the build passed.
 Browser checks confirmed that old Planner links and saved preferences open Outlook.
+
+Right now shows Outdoor, Barn, and Trailer temperatures and humidity. The Trailer location needs confirmation.
+All 16 tests, code checks, and the build passed. Each history opened at 320, 390, and 1440 pixels.

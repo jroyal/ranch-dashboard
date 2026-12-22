@@ -6,7 +6,9 @@ import {
   CloudRain,
   Droplet,
   Gauge,
-  House,
+  Warehouse,
+  Caravan,
+  Trees,
   RadioTower,
   Sun,
   Thermometer,
@@ -33,7 +35,93 @@ interface Widget {
   secondary: { key: string; label: string }[]
 }
 
-const temperatureKey = sensorKey(outdoor, "air_temperature_c")
+const locations = [
+  {
+    name: "Outdoor",
+    stream: outdoor,
+    icon: Trees,
+    color: "bg-sky-50 text-sky-800 dark:bg-[#102632] dark:text-sky-300",
+    metrics: ["air_temperature_c"],
+  },
+  {
+    name: "Barn",
+    stream: indoor,
+    icon: Warehouse,
+    color: "bg-amber-50 text-amber-800 dark:bg-[#2a2119] dark:text-amber-300",
+    metrics: ["air_temperature_c", "relative_humidity_pct"],
+  },
+  {
+    name: "Trailer",
+    stream: "temp_humidity:1",
+    icon: Caravan,
+    color: "bg-violet-50 text-violet-800 dark:bg-[#211c33] dark:text-violet-300",
+    metrics: ["air_temperature_c", "relative_humidity_pct", "battery_state_code"],
+  },
+].map((location) => ({
+  ...location,
+  keys: location.metrics.map((metric) => sensorKey(location.stream, metric)),
+}))
+
+function LocationTemperatures({
+  observation,
+  timezone,
+}: {
+  observation: Observation
+  timezone: string
+}) {
+  const [selected, setSelected] = useState<(typeof locations)[number]>()
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {locations.map((location) => {
+          const Icon = location.icon
+          const open = selected === location
+          return (
+            <button
+              key={location.stream}
+              type="button"
+              aria-expanded={open}
+              aria-controls="location-history"
+              onClick={() => setSelected(open ? undefined : location)}
+              className={`min-w-0 cursor-pointer rounded-2xl p-3 text-left first:col-span-2 sm:first:col-span-1 sm:p-4 focus-visible:outline-2 aria-expanded:ring-2 ${location.color}`}
+            >
+              <span className="flex items-center gap-1.5 text-sm font-semibold">
+                <Icon className="size-4" aria-hidden />
+                {location.name}
+                <ChevronDown aria-hidden className={`ml-auto size-4 ${open ? "rotate-180" : ""}`} />
+              </span>
+              <span className="my-2 block text-[clamp(1.375rem,7.5vw,2.75rem)] font-bold leading-tight tracking-tighter text-foreground tabular-nums sm:text-3xl xl:text-4xl">
+                {currentValue(observation, sensorKey(location.stream, "air_temperature_c"))}
+              </span>
+              <span className="flex items-center gap-1 text-xs">
+                <Droplet aria-hidden className="size-3" />
+                {currentValue(
+                  observation,
+                  sensorKey(location.stream, "relative_humidity_pct")
+                )}{" "}
+                humidity
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      <div id="location-history" hidden={!selected} className="rounded-2xl border bg-card p-3">
+        {selected && (
+          <>
+            <h3 className="mb-2 font-semibold">{selected.name} history</h3>
+            {selected.stream === "temp_humidity:1" && (
+              <p className="mb-3 text-xs text-muted-foreground">
+                Channel 1 · Trailer location unconfirmed
+              </p>
+            )}
+            <SensorDetails observation={observation} timezone={timezone} keys={selected.keys} />
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
 const primaryWidgets: Widget[] = [
   {
     id: "wind",
@@ -102,15 +190,6 @@ const secondaryWidgets: Widget[] = [
     ),
     main: sensorKey(indoor, "pressure_relative_hpa"),
     secondary: [{ key: sensorKey(indoor, "pressure_absolute_hpa"), label: "Absolute" }],
-  },
-  {
-    id: "indoor",
-    title: "Indoor receiver",
-    icon: House,
-    color: "bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300",
-    keys: ["air_temperature_c", "relative_humidity_pct"].map((metric) => sensorKey(indoor, metric)),
-    main: sensorKey(indoor, "air_temperature_c"),
-    secondary: [{ key: sensorKey(indoor, "relative_humidity_pct"), label: "Humidity" }],
   },
 ]
 
@@ -201,7 +280,7 @@ function SensorWidget({
 
 function additionalWidgets(observation: Observation): Widget[] {
   const handled = new Set([
-    temperatureKey,
+    ...locations.flatMap((location) => location.keys),
     ...primaryWidgets.flatMap((widget) => widget.keys),
     ...secondaryWidgets.flatMap((widget) => widget.keys),
   ])
@@ -242,8 +321,6 @@ export function RightNow({
   observation: Observation
   timezone: string
 }) {
-  const [temperatureOpen, setTemperatureOpen] = useState(false)
-  const temp = currentValue(observation, temperatureKey)
   const extra = [...secondaryWidgets, ...additionalWidgets(observation)]
   const status =
     observation.status === "ok"
@@ -278,38 +355,7 @@ export function RightNow({
           {observation.error}
         </p>
       )}
-      <details
-        onToggle={(event) => setTemperatureOpen(event.currentTarget.open)}
-        className="group overflow-hidden rounded-2xl bg-gradient-to-br from-sky-100 via-card to-card dark:from-[#102632] dark:via-[#151923] dark:to-[#111319]"
-      >
-        <summary className="flex cursor-pointer list-none items-center gap-5 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-ring sm:p-6 [&::-webkit-details-marker]:hidden">
-          <span
-            aria-hidden
-            className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-[28px] bg-gradient-to-br from-cyan-100 via-blue-200 to-violet-300 shadow-inner dark:from-cyan-900 dark:via-indigo-800 dark:to-violet-900 sm:size-28"
-          >
-            <span className="absolute -top-8 -right-8 size-24 rounded-full bg-white/30 blur-xl" />
-            <Thermometer
-              className="relative size-14 text-blue-700 drop-shadow-sm dark:text-cyan-200"
-              strokeWidth={2.3}
-            />
-          </span>
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-muted-foreground">Outdoor temperature</p>
-            <p className="mt-1 text-[clamp(2.25rem,11vw,3.75rem)] font-bold leading-none tracking-tighter tabular-nums sm:text-6xl">
-              {temp}
-            </p>
-            <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-              <ChevronDown className="size-4 group-open:rotate-180" aria-hidden /> Temperature
-              history
-            </p>
-          </div>
-        </summary>
-        {temperatureOpen && (
-          <div className="border-t p-4">
-            <SensorDetails observation={observation} timezone={timezone} keys={[temperatureKey]} />
-          </div>
-        )}
-      </details>
+      <LocationTemperatures observation={observation} timezone={timezone} />
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {primaryWidgets.map((widget) => (
           <SensorWidget
@@ -324,7 +370,7 @@ export function RightNow({
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
           More station sensors{" "}
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            {extra.length} groups{" "}
+            {extra.length} {extra.length === 1 ? "group" : "groups"}{" "}
             <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
           </span>
         </summary>

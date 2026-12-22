@@ -184,6 +184,8 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
           sensor("outdoor_array", "air_temperature_c", "Air temperature", "C", 15),
           sensor("outdoor_array", "wind_speed_mps", "Wind speed", "m/s", 2),
           sensor("outdoor_array", "wind_direction_deg", "Wind direction", "degree", 120),
+          sensor("indoor", "air_temperature_c", "Air temperature", "C", 20),
+          sensor("temp_humidity:2", "air_temperature_c", "Air temperature", "C", 10, 2),
           sensor("temp_humidity:1", "air_temperature_c", "Air temperature", "C", 25, 1),
           sensor(
             "temp_humidity:1",
@@ -204,10 +206,12 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   expect(region.textContent).toContain("ESE · 120°")
   expect(region.textContent).not.toContain("Open-Meteo")
   expect(region.textContent).not.toContain("68°")
-  const group = screen.getByText("More station sensors").closest("details")!
-  group.open = true
-  const widget = screen.getByText("Temperature & humidity 1").closest("details")!
-  widget.open = true
-  fireEvent(widget, new Event("toggle"))
+  expect(screen.getByRole("button", { name: /Outdoor.*59 °F/ })).toBeTruthy()
+  fireEvent.click(screen.getByRole("button", { name: /Barn.*68 °F/ }))
+  expect(screen.getByText("Barn history")).toBeTruthy()
+  fireEvent.click(screen.getByRole("button", { name: /Trailer.*77 °F/ }))
+  expect(screen.queryByText("Barn history")).toBeNull()
+  expect(screen.getByText("Temperature & humidity 2")).toBeTruthy()
+  expect(screen.queryByText("Temperature & humidity 1")).toBeNull()
   await screen.findByRole("heading", { name: "Source-reported battery state code" })
 })
