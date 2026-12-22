@@ -15,3 +15,5 @@
 - Preserve missing history readings as gaps. Show wind direction with a compass and separate history points.
 - Use the outdoor array for Outdoor and the Ecowitt hub for Barn.
 - Use temperature and humidity channel 1 for Trailer until the owner confirms its location.
+
+- Display rainfall in inches and rain rate in inches per hour. Convert API millimeters only for display.

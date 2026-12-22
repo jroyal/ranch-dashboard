@@ -1,7 +1,7 @@
 import { ArrowDown } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
 import { ChartContainer } from "@/components/ui/chart"
-import { amount, dateTime, localTime } from "./format"
+import { amount, dateTime, localTime, displayUnit, displayValue } from "./format"
 import type { Observation, StationSensor } from "./types"
 
 const config = { value: { label: "Measurement", color: "var(--chart-1)" } }
@@ -26,21 +26,6 @@ const directions = [
 
 export function compassDirection(degrees: number) {
   return directions[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16]
-}
-
-function displayUnit(unit: string) {
-  if (unit === "C" || unit === "°C") return "°F"
-  if (unit === "m/s") return "mph"
-  if (unit === "degree") return "°"
-  if (unit === "W/m2") return "W/m²"
-  return unit
-}
-
-function displayValue(value: number | null, unit: string) {
-  if (value == null || !Number.isFinite(value)) return null
-  if (unit === "C" || unit === "°C") return value * 1.8 + 32
-  if (unit === "m/s") return value * 2.236936
-  return value
 }
 
 export function WindCompass({ direction }: { direction: number | null }) {

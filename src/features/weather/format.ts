@@ -1,25 +1,48 @@
-import type { Observation, WeatherStatus } from "./types"
+import type { Measurement, Observation, WeatherStatus } from "./types"
 
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
 
+const rainFormat = new Intl.NumberFormat(undefined, {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 3,
+})
+
 export function amount(value: number | null | undefined, unit: string) {
+  const formatter = unit === "in" || unit === "in/hr" ? rainFormat : numberFormat
   return value == null || !Number.isFinite(value)
     ? "—"
-    : `${numberFormat.format(value)}${unit === "%" || unit === "°" ? "" : " "}${unit}`.trim()
+    : `${formatter.format(value)}${unit === "%" || unit === "°" ? "" : " "}${unit}`.trim()
 }
 
 export function temperature(value: number | null | undefined) {
   return amount(value == null ? null : (value * 9) / 5 + 32, "°F")
 }
 
+export function displayUnit(unit: string) {
+  if (unit === "C" || unit === "°C") return "°F"
+  if (unit === "m/s") return "mph"
+  if (unit === "degree") return "°"
+  if (unit === "W/m2") return "W/m²"
+  if (unit === "mm") return "in"
+  if (unit === "mm/h") return "in/hr"
+  return unit
+}
+
+export function displayValue(value: number | null, unit: string) {
+  if (value == null || !Number.isFinite(value)) return null
+  if (unit === "C" || unit === "°C") return value * 1.8 + 32
+  if (unit === "m/s") return value * 2.236936
+  if (unit === "mm" || unit === "mm/h") return value / 25.4
+  return value
+}
+
+export function sensorValue(record: Measurement | undefined) {
+  if (!record) return "—"
+  return amount(displayValue(record.value, record.unit), displayUnit(record.unit))
+}
+
 export function measurement(observation: Observation, key: string) {
-  const record = observation.measurements[key]
-  if (record?.unit === "C") return temperature(record.value)
-  if (record?.unit === "m/s")
-    return amount(record.value == null ? null : record.value * 2.236936, "mph")
-  const unit =
-    record?.unit === "degree" ? "°" : record?.unit === "W/m2" ? "W/m²" : (record?.unit ?? "")
-  return amount(record?.value, unit)
+  return sensorValue(observation.measurements[key])
 }
 
 export function localTime(

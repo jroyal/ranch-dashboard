@@ -14,9 +14,9 @@ import {
   Thermometer,
   Wind,
 } from "lucide-react"
-import { amount, stationStatusLine, measurement, temperature } from "./format"
+import { sensorValue, stationStatusLine, measurement } from "./format"
 import { SensorDetails, compassDirection } from "./SensorDetails"
-import type { Observation, StationSensor } from "./types"
+import type { Observation } from "./types"
 
 const outdoor = "outdoor_array"
 const rain = "rain:traditional"
@@ -191,15 +191,6 @@ const secondaryWidgets: Widget[] = [
     secondary: [{ key: sensorKey(indoor, "pressure_absolute_hpa"), label: "Absolute" }],
   },
 ]
-
-function sensorValue(sensor: StationSensor | undefined) {
-  if (!sensor) return "—"
-  if (sensor.unit === "C") return temperature(sensor.value)
-  if (sensor.unit === "m/s")
-    return amount(sensor.value == null ? null : sensor.value * 2.236936, "mph")
-  const unit = sensor.unit === "degree" ? "°" : sensor.unit === "W/m2" ? "W/m²" : sensor.unit
-  return amount(sensor.value, unit)
-}
 
 function currentValue(observation: Observation, key: string) {
   const sensor = observation.sensors?.find((item) => item.key === key)

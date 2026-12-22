@@ -72,7 +72,7 @@ it("renders the station and both independent hourly and daily outlooks", async (
   await screen.findByText("60.8 °F")
   expect(screen.queryByText("Available")).toBeNull()
   expect(screen.getByText(/^Forecast fetched/)).toBeTruthy()
-  expect(screen.getByText("0 mm")).toBeTruthy()
+  expect(screen.getByText("0.00 in")).toBeTruthy()
   expect(screen.getByRole("link", { name: "Source: Open-Meteo" })).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: "NWS" }))
   expect(screen.getByRole("link", { name: "Source: NWS" })).toBeTruthy()
@@ -186,6 +186,8 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
           sensor("outdoor_array", "air_temperature_c", "Air temperature", "C", 15),
           sensor("outdoor_array", "wind_speed_mps", "Wind speed", "m/s", 2),
           sensor("outdoor_array", "wind_direction_deg", "Wind direction", "degree", 120),
+          sensor("rain:traditional", "rain_day_mm", "Daily rain", "mm", 25.4),
+          sensor("rain:traditional", "rain_rate_mm_h", "Rain rate", "mm/h", 0.254),
           sensor("indoor", "air_temperature_c", "Air temperature", "C", 20),
           sensor("temp_humidity:2", "air_temperature_c", "Air temperature", "C", 10, 2),
           sensor("temp_humidity:1", "air_temperature_c", "Air temperature", "C", 25, 1),
@@ -203,6 +205,8 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   )
   renderWeather()
   const region = await screen.findByRole("region", { name: "Right now" })
+  expect(region.textContent).toContain("1.00 in")
+  expect(region.textContent).toContain("0.01 in/hr")
   expect(region.textContent).toContain("59 °F")
   expect(region.textContent).toContain("Ranch station")
   expect(region.textContent).toContain("ESE · 120°")
