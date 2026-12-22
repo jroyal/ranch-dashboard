@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Foundation | Complete | Routing, shared shell, theme, and live overview; implementation `62165ac` |
 | Energy | Complete | Energy dashboard extraction and polling; implementation `597de5b` |
-| Weather | Outlook revision; owner feedback pending | Ranch observations and two forecast layouts; implementation `9f6d055` |
+| Weather | Right now sensor revision in progress | Ranch observations and two forecast layouts; implementation `9f6d055` |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | Camera views |
 | Map | Backlog | Ranch map |
