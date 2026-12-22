@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Foundation | Complete | Routing, shared shell, theme, and live overview; implementation `62165ac` |
 | Energy | Complete | Energy dashboard extraction and polling; implementation `597de5b` |
-| Weather | Local preview; owner feedback pending | Ranch observations and two forecast layouts |
+| Weather | Local preview; owner feedback pending | Ranch observations and two forecast layouts; implementation `9f6d055` |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | Camera views |
 | Map | Backlog | Ranch map |
@@ -17,3 +17,7 @@ A Playwright clock check confirmed the five-minute refresh. No deployment was ma
 Regression tests: `0408dbd`. Mobile chart fixes: `5514d5a` and `aa19d8c`.
 
 Shared formatting: `ebb1d27`.
+
+Weather validation passed: 10 frontend tests, checks and build, and 46 backend tests.
+Independent mobile and desktop QA passed, including failure states. Owner feedback remains pending.
+Production does not yet serve Weather. No deployment was made.

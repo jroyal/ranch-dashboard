@@ -27,6 +27,18 @@ The page should show station data and separate provider forecasts.
 If a source is unavailable, follow the API runbook troubleshooting steps.
 Keep coordinates in private server configuration. Stop the temporary API after validation.
 
+## Current detached preview
+
+The temporary API runs on localhost port `8766` in tmux session `ranch-weather-preview`.
+The restricted LAN and Tailscale static preview runs on port `5178` in session `ranch-weather-frontend`.
+The static preview uses `~/.cache/ranch-dashboard-preview/serve.py`.
+Production does not yet serve Weather and returns HTTP 404 for its API.
+
+1. Check `http://127.0.0.1:5178/api/weather` for an HTTP 200 JSON response.
+2. If the response fails, inspect both tmux sessions and the API runbook.
+3. To stop the frontend preview, run `tmux kill-session -t ranch-weather-frontend`.
+4. To stop the temporary API, run `tmux kill-session -t ranch-weather-preview`.
+
 ## Validate
 
 1. Run `pnpm build`.
@@ -37,7 +49,7 @@ Keep coordinates in private server configuration. Stop the temporary API after v
 
 The commands should complete without errors. If a check fails, correct the issue and run it again.
 
-`pnpm test` runs five regression tests with Vitest and happy-dom.
+`pnpm test` runs frontend regression tests with Vitest and happy-dom.
 Browser checks cover chart layout and the actual refresh timer.
 
 ## Roll back
