@@ -62,3 +62,10 @@ pnpm deploy
 ```
 
 Cloudflare routing for `/api/*` is configured outside this repository.
+
+## Project documentation
+
+- [Workstreams](docs/workstreams.md)
+- [Architecture](docs/architecture.md)
+- [Decisions](docs/decisions.md)
+- [Development and recovery](docs/development.md)

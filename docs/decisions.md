@@ -1,0 +1,8 @@
+# Decisions
+
+- Keep the frontend separate from `ranch-data` and use its HTTP API.
+- Use TanStack Router for routes and TanStack Query for server state.
+- Use a responsive shared shell for desktop and mobile navigation.
+- Use Oxlint and Oxfmt for linting and formatting.
+- The manager delegates implementation only to Terra and Sol. Use independent reviews.
+- Keep commits scoped to the assigned work. Stage explicit paths before each commit.
