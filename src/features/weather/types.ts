@@ -5,6 +5,23 @@ export interface Measurement {
   unit: string
 }
 
+export interface StationSensor {
+  key: string
+  stream: string
+  family: string
+  channel: number | null
+  metric: string
+  label: string
+  unit: string
+  kind: string
+  value: number | null
+  observed_at: string | null
+  history: { observed_at: string; value: number | null }[]
+  sample_count: number
+  occupied_bins: number
+  expected_bins: number
+}
+
 export interface Observation {
   source: "Ecowitt"
   status: WeatherStatus
@@ -13,6 +30,7 @@ export interface Observation {
   timestamp_basis: string | null
   age_seconds: number | null
   error: string | null
+  sensors?: StationSensor[]
   measurements: Record<string, Measurement>
   history: { observed_at: string; measurements: Record<string, number | null> }[]
 }
