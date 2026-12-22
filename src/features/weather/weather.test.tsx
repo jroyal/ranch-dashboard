@@ -168,3 +168,64 @@ it("defaults to NWS when Open-Meteo is unavailable", async () => {
   await screen.findByRole("heading", { name: "NWS forecast" })
   expect(screen.getByRole("button", { name: "NWS" }).getAttribute("aria-pressed")).toBe("true")
 })
+
+it("keeps current conditions sourced from ranch sensors, including extra channels", async () => {
+  const sensor = (
+    stream: string,
+    metric: string,
+    label: string,
+    unit: string,
+    value: number,
+    channel: number | null = null
+  ) => ({
+    key: `${stream}/${metric}`,
+    stream,
+    family: channel == null ? "outdoor" : "temp_humidity",
+    channel,
+    metric,
+    label,
+    unit,
+    value,
+    kind: "gauge",
+    observed_at: period.start,
+    history: [],
+    sample_count: 0,
+    occupied_bins: 0,
+    expected_bins: 288,
+  })
+  fetchMock.mockResolvedValue(
+    Response.json({
+      ...data,
+      observation: {
+        ...data.observation,
+        sensors: [
+          sensor("outdoor_array", "air_temperature_c", "Air temperature", "C", 15),
+          sensor("outdoor_array", "wind_speed_mps", "Wind speed", "m/s", 2),
+          sensor("outdoor_array", "wind_direction_deg", "Wind direction", "degree", 120),
+          sensor("temp_humidity:1", "air_temperature_c", "Air temperature", "C", 25, 1),
+          sensor(
+            "temp_humidity:1",
+            "battery_state_code",
+            "Source-reported battery state code",
+            "",
+            0,
+            1
+          ),
+        ],
+      },
+    })
+  )
+  renderWeather("outlook")
+  const region = await screen.findByRole("region", { name: "Right now" })
+  expect(region.textContent).toContain("59 °F")
+  expect(region.textContent).toContain("Ranch station")
+  expect(region.textContent).toContain("ESE · 120°")
+  expect(region.textContent).not.toContain("Open-Meteo")
+  expect(region.textContent).not.toContain("68°")
+  const group = screen.getByText("More station sensors").closest("details")!
+  group.open = true
+  const widget = screen.getByText("Temperature & humidity 1").closest("details")!
+  widget.open = true
+  fireEvent(widget, new Event("toggle"))
+  await screen.findByRole("heading", { name: "Source-reported battery state code" })
+})

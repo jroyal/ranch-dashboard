@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearch } from "@tanstack/react-router"
-import { CalendarDays, CloudSun, RefreshCcw, Wind, Droplets } from "lucide-react"
+import { CalendarDays, CloudSun, RefreshCcw } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,6 +13,7 @@ import { useWeather } from "./useWeather"
 
 import { WeeklyOutlook } from "./WeeklyOutlook"
 import { WeatherIcon } from "./WeatherIcon"
+import { RightNow } from "./RightNow"
 
 function Status({ status }: { status: WeatherStatus }) {
   return (
@@ -50,48 +51,6 @@ function StationHeading({ observation, timezone }: { observation: Observation; t
         </p>
       )}
     </div>
-  )
-}
-
-function StationOutlook({ observation, timezone }: { observation: Observation; timezone: string }) {
-  const temp = observation.measurements.air_temperature_c?.value
-  return (
-    <Card className="overflow-hidden bg-gradient-to-br from-sky-100 via-card to-card dark:from-[#102b37] dark:via-[#142126] dark:to-[#0e1519]">
-      <CardContent className="space-y-3 pt-1">
-        <StationHeading observation={observation} timezone={timezone} />
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground">Outdoor temperature</p>
-            <p className="text-5xl font-semibold tracking-tighter tabular-nums sm:text-6xl">
-              {temperature(temp)}
-            </p>
-          </div>
-          <div className="space-y-3 text-sm">
-            <p className="flex items-center gap-2">
-              <Droplets aria-hidden className="size-4" /> Humidity{" "}
-              {measurement(observation, "relative_humidity_pct")}
-            </p>
-            <p className="flex items-center gap-2">
-              <Wind aria-hidden className="size-4" /> Wind{" "}
-              {measurement(observation, "wind_speed_mps")}
-            </p>
-          </div>
-        </div>
-        <details className="border-t pt-2">
-          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-            Station details
-          </summary>
-          <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-4">
-            {metrics.slice(3).map(({ key, label }) => (
-              <div key={key}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="mt-1 font-medium tabular-nums">{measurement(observation, key)}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      </CardContent>
-    </Card>
   )
 }
 
@@ -247,7 +206,7 @@ function Outlook({ data }: { data: WeatherData }) {
   }
   return (
     <div className="space-y-6">
-      <StationOutlook observation={data.observation} timezone={data.timezone} />
+      <RightNow observation={data.observation} timezone={data.timezone} />
       <section
         aria-label="Forecast"
         className="-mx-4 min-w-0 space-y-8 bg-card px-5 py-5 sm:mx-0 sm:rounded-2xl sm:border sm:px-6 dark:bg-black"
