@@ -17,3 +17,6 @@
 - Use temperature and humidity channel 1 for Trailer until the owner confirms its location.
 
 - Display rainfall in inches and rain rate in inches per hour. Convert API millimeters only for display.
+- Show solar production, ranch use, and battery power in watts. Report battery charging from its own reading.
+- Show daily totals in kilowatt-hours. Label unverified totals as estimates.
+- Keep diagnostics and detailed history in expandable sections on Energy.

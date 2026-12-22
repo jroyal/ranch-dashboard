@@ -1,7 +1,5 @@
 import type { ReactNode } from "react"
-import type { LucideIcon } from "lucide-react"
 import { DatabaseIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import {
   Card,
   CardAction,
@@ -12,8 +10,6 @@ import {
 } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { Snapshot } from "@/types"
-import { ageLabel } from "./format"
 
 export function DashboardSkeleton() {
   return (
@@ -36,62 +32,6 @@ export function DashboardSkeleton() {
         <Skeleton className="h-[360px] w-full" />
       </section>
     </div>
-  )
-}
-
-export function FreshnessBadge({
-  snapshot,
-  refreshFailed = false,
-}: {
-  snapshot: Snapshot
-  refreshFailed?: boolean
-}) {
-  if (snapshot.online === false) {
-    return <Badge variant="destructive">Offline</Badge>
-  }
-
-  if (refreshFailed && !snapshot.stale) {
-    return <Badge variant="outline">Last reported fresh</Badge>
-  }
-
-  return (
-    <Badge variant={snapshot.stale ? "destructive" : "secondary"}>
-      {snapshot.stale ? "Stale" : "Fresh"}: {ageLabel(snapshot.age_seconds)}
-    </Badge>
-  )
-}
-
-export function MetricCard({
-  label,
-  value,
-  detail,
-  badge,
-  badgeVariant,
-  icon: Icon,
-}: {
-  label: string
-  value: string
-  detail: string
-  badge: string
-  badgeVariant: "default" | "secondary" | "destructive" | "outline"
-  icon: LucideIcon
-}) {
-  return (
-    <Card className="min-w-0">
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
-        <CardAction>
-          <Badge variant={badgeVariant}>
-            <Icon data-icon="inline-start" />
-            {badge}
-          </Badge>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground">{detail}</p>
-      </CardContent>
-    </Card>
   )
 }
 

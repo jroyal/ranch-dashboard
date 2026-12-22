@@ -44,3 +44,8 @@ All 17 tests, code checks, and the build passed. The browser preview showed both
 Outdoor humidity shows a percentage. The details explain vapor pressure deficit. All 17 tests, checks, and the build passed.
 
 Rain cards and history use inches. All 17 tests, checks, and the build passed. Browser checks confirmed totals and rates.
+
+Energy now shows solar power, ranch use, battery activity, and estimated daily totals first.
+The daily counter scale still needs verification. All 19 tests, code checks, and the build passed.
+Independent browser review confirmed both chart lines at 320, 390, and 1440 pixels.
+The detailed charts and history tabs passed phone checks. The change is in local preview only.

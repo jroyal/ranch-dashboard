@@ -33,24 +33,24 @@ const currentPowerConfig = {
 } satisfies ChartConfig
 
 const todayChartConfig = {
-  solar_kw: {
+  solarPower: {
     label: "Solar",
     color: "var(--chart-solar)",
   },
-  load_kw: {
-    label: "Load",
-    color: "var(--chart-load)",
+  ranchUse: {
+    label: "Ranch use",
+    color: "var(--color-sky-500)",
   },
   charge_kw: {
-    label: "Charge",
+    label: "Charging",
     color: "var(--chart-battery)",
   },
   discharge_kw: {
-    label: "Discharge",
+    label: "Battery supply",
     color: "var(--chart-discharge)",
   },
   soc: {
-    label: "SOC",
+    label: "Battery level",
     color: "var(--chart-soc)",
   },
 } satisfies ChartConfig
@@ -64,7 +64,7 @@ export function CurrentPowerChart({ snapshot }: { snapshot: Snapshot }) {
       fill: "var(--chart-solar)",
     },
     {
-      name: "Load",
+      name: "Ranch use",
       value: toKw(snapshot.load_w),
       fill: "var(--chart-load)",
     },
@@ -136,28 +136,40 @@ export function BatteryGauge({ snapshot }: { snapshot: Snapshot }) {
           {formatPercent(snapshot.battery_soc_pct)}
         </div>
         <div className="flex items-center gap-1 text-sm text-muted-foreground">
-          <BatteryChargingIcon className="size-4" />
-          {snapshot.battery_net_w >= 0 ? "Charging" : "Discharging"}
+          {snapshot.battery_net_w > 0 && <BatteryChargingIcon className="size-4" />}
+          {snapshot.battery_net_w === 0
+            ? "Idle"
+            : snapshot.battery_net_w > 0
+              ? "Charging"
+              : "Supplying power"}
         </div>
       </div>
     </div>
   )
 }
 
-export function TodayChart({ points, timezone }: { points: TodayPoint[]; timezone: string }) {
+export function TodayChart({
+  points,
+  timezone,
+  detailed = false,
+}: {
+  points: TodayPoint[]
+  timezone: string
+  detailed?: boolean
+}) {
   if (points.length === 0) {
     return (
       <ChartEmpty
-        title="No samples today"
-        description="Today has no history rows in local storage yet."
+        title="No readings today"
+        description="The ranch hasn’t reported any readings today."
       />
     )
   }
 
   const rows = points.map((point) => ({
     timestamp_ms: point.timestamp_ms,
-    solar_kw: toKw(point.solar_input_w),
-    load_kw: toKw(point.load_w),
+    solarPower: detailed ? toKw(point.solar_input_w) : point.solar_input_w,
+    ranchUse: detailed ? toKw(point.load_w) : point.load_w,
     charge_kw: toKw(point.battery_charge_w),
     discharge_kw: toKw(point.battery_discharge_w),
     soc: point.soc ?? null,
@@ -179,21 +191,34 @@ export function TodayChart({ points, timezone }: { points: TodayPoint[]; timezon
           yAxisId="power"
           tickLine={false}
           axisLine={false}
-          width={48}
-          tickFormatter={(value) => `${formatNumber(Number(value), 1)} kW`}
+          width={60}
+          tickFormatter={(value) =>
+            detailed
+              ? `${formatNumber(Number(value), 1)} kW`
+              : `${formatNumber(Number(value), 0)} W`
+          }
         />
-        <YAxis
-          yAxisId="soc"
-          orientation="right"
-          domain={[0, 100]}
-          tickLine={false}
-          axisLine={false}
-          width={40}
-          tickFormatter={(value) => `${Math.round(Number(value))}%`}
-        />
+        {detailed && (
+          <YAxis
+            yAxisId="soc"
+            orientation="right"
+            domain={[0, 100]}
+            tickLine={false}
+            axisLine={false}
+            width={40}
+            tickFormatter={(value) => `${Math.round(Number(value))}%`}
+          />
+        )}
         <ChartTooltip
           content={
             <ChartTooltipContent
+              formatter={(value, key) => (
+                <span>
+                  {todayChartConfig[key as keyof typeof todayChartConfig]?.label} ·{" "}
+                  {formatNumber(Number(value), detailed ? 2 : 0)}
+                  {key === "soc" ? "%" : detailed ? " kW" : " W"}
+                </span>
+              )}
               labelFormatter={(_, payload) => {
                 const timestamp = payload[0]?.payload?.timestamp_ms
                 return typeof timestamp === "number" ? formatTime(timestamp, timezone) : "Sample"
@@ -205,44 +230,48 @@ export function TodayChart({ points, timezone }: { points: TodayPoint[]; timezon
         <Line
           yAxisId="power"
           type="monotone"
-          dataKey="solar_kw"
-          stroke="var(--color-solar_kw)"
+          dataKey="solarPower"
+          stroke="var(--color-solarPower)"
           strokeWidth={2}
-          dot={false}
+          dot={rows.length === 1}
         />
         <Line
           yAxisId="power"
           type="monotone"
-          dataKey="load_kw"
-          stroke="var(--color-load_kw)"
+          dataKey="ranchUse"
+          stroke="var(--color-ranchUse)"
           strokeWidth={2}
-          dot={false}
+          dot={rows.length === 1}
         />
-        <Line
-          yAxisId="power"
-          type="monotone"
-          dataKey="charge_kw"
-          stroke="var(--color-charge_kw)"
-          strokeWidth={2}
-          dot={false}
-        />
-        <Line
-          yAxisId="power"
-          type="monotone"
-          dataKey="discharge_kw"
-          stroke="var(--color-discharge_kw)"
-          strokeWidth={2}
-          dot={false}
-        />
-        <Line
-          yAxisId="soc"
-          type="monotone"
-          dataKey="soc"
-          stroke="var(--color-soc)"
-          strokeWidth={2}
-          dot={false}
-          connectNulls
-        />
+        {detailed && (
+          <>
+            <Line
+              yAxisId="power"
+              type="monotone"
+              dataKey="charge_kw"
+              stroke="var(--color-charge_kw)"
+              strokeWidth={2}
+              dot={rows.length === 1}
+            />
+            <Line
+              yAxisId="power"
+              type="monotone"
+              dataKey="discharge_kw"
+              stroke="var(--color-discharge_kw)"
+              strokeWidth={2}
+              dot={rows.length === 1}
+            />
+            <Line
+              yAxisId="soc"
+              type="monotone"
+              dataKey="soc"
+              stroke="var(--color-soc)"
+              strokeWidth={2}
+              dot={rows.length === 1}
+              connectNulls
+            />
+          </>
+        )}
       </LineChart>
     </ChartContainer>
   )

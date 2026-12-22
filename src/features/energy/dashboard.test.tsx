@@ -84,7 +84,7 @@ describe("Energy dashboard", () => {
       .mockResolvedValueOnce(response())
       .mockResolvedValueOnce(response({ ...data.snapshot, solar_input_w: 2000 }))
     renderEnergy()
-    await screen.findByText("1 kW")
+    await screen.findByText("1,000 W")
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/dashboard$/),
       expect.objectContaining({
@@ -94,48 +94,85 @@ describe("Energy dashboard", () => {
     )
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
-    await screen.findByText("2 kW")
+    await screen.findByText("2,000 W")
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it("keeps the last successful data when a refresh fails and recovers on retry", async () => {
     fetchMock.mockResolvedValueOnce(response())
     renderEnergy()
-    await screen.findByText("1 kW")
+    await screen.findByText("1,000 W")
     fetchMock.mockImplementation(async () => new Response(null, { status: 503 }))
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
     await screen.findByText("Refresh failed")
-    expect(screen.getByText("1 kW")).toBeTruthy()
-    expect(screen.getByText("Last reported fresh")).toBeTruthy()
+    expect(screen.getByText("1,000 W")).toBeTruthy()
+    expect(screen.getByText("Last known readings")).toBeTruthy()
     expect(screen.getByText(/HTTP 503/)).toBeTruthy()
 
     fetchMock.mockImplementation(async () => response({ ...data.snapshot, solar_input_w: 2000 }))
     fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
-    await screen.findByText("2 kW")
+    await screen.findByText("2,000 W")
     expect(screen.queryByText("Refresh failed")).toBeNull()
   })
 
   it("shows a warning for stale samples", async () => {
     fetchMock.mockResolvedValueOnce(response({ ...data.snapshot, stale: true, age_seconds: 900 }))
     renderEnergy()
-    await screen.findByText("Latest current-state sample is stale")
-    expect(screen.getByText("1 kW")).toBeTruthy()
-    expect(screen.getByText(/^Stale:/)).toBeTruthy()
+    await screen.findByText("Readings are out of date")
+    expect(screen.getByText("1,000 W")).toBeTruthy()
+    expect(screen.getByText(/^Last reading/)).toBeTruthy()
   })
 
   it("shows an initial load failure without dashboard data", async () => {
     fetchMock.mockImplementation(async () => new Response(null, { status: 503 }))
     renderEnergy()
     await screen.findByText("Dashboard data unavailable")
-    expect(screen.queryByText("Solar now")).toBeNull()
+    expect(screen.queryByText("Solar power")).toBeNull()
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it("distinguishes battery supply from idle and missing charge levels", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        response({ ...data.snapshot, solar_input_w: 0, battery_net_w: -500, battery_soc_pct: null })
+      )
+      .mockResolvedValueOnce(response({ ...data.snapshot, battery_net_w: 0 }))
+    renderEnergy()
+    await screen.findByText("Supplying 500 W")
+    expect(screen.getByText("Unknown")).toBeTruthy()
+    expect(screen.getByText("No solar power")).toBeTruthy()
+    expect(screen.getAllByText("No reading")).toHaveLength(2)
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
+    await screen.findByText("Neither charging nor supplying power")
+  })
+  it("uses the ranch date for energy totals and identifies unverified readings", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({
+        ...data,
+        daily: {
+          ...data.daily,
+          energy_counter_scale_validated: false,
+          days: [
+            { date: data.today.date, solar_kwh: 2.2, load_kwh: 2.6, peak_load_w: 880 },
+            { date: "2026-12-21", solar_kwh: 8, load_kwh: 7, peak_load_w: 910 },
+          ],
+        },
+      })
+    )
+    renderEnergy()
+    await screen.findByText("2.2 kWh")
+    expect(screen.getByText("2.6 kWh")).toBeTruthy()
+    expect(screen.getByText(/Treat these totals as estimates/)).toBeTruthy()
+    expect(screen.getByText("500 W more than the ranch is using")).toBeTruthy()
+    expect(screen.getByText("Charging at 100 W")).toBeTruthy()
+    expect(screen.queryByText("8 kWh")).toBeNull()
   })
 
   it("sets the five-minute polling and stale intervals", async () => {
     fetchMock.mockResolvedValueOnce(response())
     renderEnergy()
-    await screen.findByText("1 kW")
+    await screen.findByText("1,000 W")
     const query = client.getQueryCache().find({ queryKey: ["energy", "dashboard"] })
     expect(query?.options).toMatchObject({
       refetchInterval: 300_000,

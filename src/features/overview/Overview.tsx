@@ -11,7 +11,7 @@ import { WeatherOverview } from "@/features/weather/WeatherOverview"
 
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
 function power(value: number | null) {
-  return value === null ? "Unavailable" : `${numberFormat.format(value / 1000)} kW`
+  return value === null ? "Unavailable" : `${numberFormat.format(value)} W`
 }
 
 export function Overview() {
@@ -19,11 +19,11 @@ export function Overview() {
   const sample = query.data?.snapshot
   const metrics = [
     {
-      label: "Solar production",
+      label: "Solar power",
       value: sample ? power(sample.solar_input_w) : "Unavailable",
       icon: Sun,
     },
-    { label: "Current load", value: sample ? power(sample.load_w) : "Unavailable", icon: Zap },
+    { label: "Ranch use", value: sample ? power(sample.load_w) : "Unavailable", icon: Zap },
     {
       label: "Battery charge",
       value:
@@ -71,7 +71,7 @@ export function Overview() {
           >
             <span>
               {sample
-                ? "Could not refresh energy data. Showing the last available sample."
+                ? "Could not refresh energy data. Showing the last reading."
                 : "Energy data could not be loaded."}
             </span>
             <Button variant="outline" onClick={() => void query.refetch()}>
@@ -94,7 +94,7 @@ export function Overview() {
         </div>
         {sample?.sample_time_utc && (
           <p className="text-xs text-muted-foreground">
-            Last sample:{" "}
+            Last reading{" "}
             <time dateTime={sample.sample_time_utc}>
               {new Date(sample.sample_time_utc).toLocaleString()}
             </time>

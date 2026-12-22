@@ -28,7 +28,7 @@ const energyChartConfig = {
     color: "var(--chart-solar)",
   },
   load_kwh: {
-    label: "Load",
+    label: "Ranch use",
     color: "var(--chart-load)",
   },
 } satisfies ChartConfig
@@ -46,11 +46,11 @@ const batteryChartConfig = {
 
 const ytdChartConfig = {
   solar_kwh: {
-    label: "Solar YTD",
+    label: "Solar this year",
     color: "var(--chart-solar)",
   },
   load_kwh: {
-    label: "Load YTD",
+    label: "Ranch use this year",
     color: "var(--chart-load)",
   },
 } satisfies ChartConfig

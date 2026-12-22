@@ -116,18 +116,6 @@ export function formatNullableDateTime(value: string | null) {
   return value ? formatDateTime(value) : "n/a"
 }
 
-export function gridState(value: number) {
-  if (value > 0) {
-    return "importing"
-  }
-
-  if (value < 0) {
-    return "exporting"
-  }
-
-  return "idle"
-}
-
 export function roundForChart(value: number | null | undefined) {
   return isFiniteNumber(value) ? Number(value.toFixed(2)) : 0
 }
