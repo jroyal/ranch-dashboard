@@ -37,7 +37,7 @@ export function Overview() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Overview</h1>
+        <h1 className="pl-14 md:pl-0 text-3xl font-semibold tracking-tight">Overview</h1>
         <p className="mt-2 text-sm text-muted-foreground">Monitor ranch systems from one place.</p>
       </header>
       <section aria-labelledby="energy-heading" className="space-y-4">

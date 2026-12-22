@@ -153,3 +153,24 @@
     display: block;
   }
 }
+
+.ranch-drawer {
+  padding-block: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-bottom));
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  transition: transform 220ms ease-out;
+}
+
+.ranch-drawer[data-starting-style],
+.ranch-drawer[data-ending-style] {
+  transform: translateX(-100%);
+}
+
+.ranch-drawer[data-swiping] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranch-drawer {
+    transition: none;
+  }
+}

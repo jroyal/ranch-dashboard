@@ -13,7 +13,7 @@ export default function App() {
     <div className="flex min-w-0 flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">Energy</h1>
+          <h1 className="pl-14 md:pl-0 text-2xl font-semibold tracking-tight">Energy</h1>
           {data && (
             <p className="text-sm text-muted-foreground">
               {data.snapshot.sample_time_utc

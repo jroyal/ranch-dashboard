@@ -196,7 +196,7 @@ export default function WeatherPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Weather</h1>
+          <h1 className="pl-14 md:pl-0 text-3xl font-semibold tracking-tight">Weather</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Ranch observations and independent forecasts.
           </p>
