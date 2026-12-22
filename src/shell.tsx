@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react"
 import { Drawer } from "@base-ui/react/drawer"
-import { Link, Outlet } from "@tanstack/react-router"
+import { Link, Outlet, useRouterState } from "@tanstack/react-router"
 import { MapIcon, LayoutDashboard, Menu, X, Moon, Sun, Zap, Mountain, CloudSun } from "lucide-react"
 
 import { Button } from "./components/ui/button"
@@ -18,6 +18,9 @@ function initialTheme() {
 }
 
 export function DashboardShell() {
+  const fullMap = useRouterState({
+    select: (state) => state.location.pathname.replace(/\/$/, "") === "/map",
+  })
   const [open, setOpen] = useState(false)
   useLayoutEffect(() => {
     const desktop = window.matchMedia("(min-width: 48rem)")
@@ -40,20 +43,22 @@ export function DashboardShell() {
   }
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[224px_minmax(0,1fr)]">
+    <div className={fullMap ? "h-dvh" : "min-h-screen md:grid md:grid-cols-[224px_minmax(0,1fr)]"}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-3"
       >
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-screen flex-col gap-3 border-r bg-sidebar px-4 py-6 text-sidebar-foreground md:flex">
-        <Navigation dark={dark} toggleTheme={toggleTheme} />
-      </aside>
+      {!fullMap && (
+        <aside className="sticky top-0 hidden h-screen flex-col gap-3 border-r bg-sidebar px-4 py-6 text-sidebar-foreground md:flex">
+          <Navigation dark={dark} toggleTheme={toggleTheme} />
+        </aside>
+      )}
       <Drawer.Root open={open} onOpenChange={setOpen} swipeDirection="left">
         <Drawer.Trigger
           aria-label="Open navigation"
-          className="absolute top-4 left-3 z-10 grid size-11 place-items-center rounded-xl border bg-card text-foreground focus-visible:outline-2 md:hidden"
+          className={`absolute top-4 left-3 z-20 grid size-11 place-items-center rounded-xl border bg-card text-foreground focus-visible:outline-2 ${fullMap ? "shadow-md" : "md:hidden"}`}
         >
           <Menu aria-hidden className="size-5" />
         </Drawer.Trigger>
@@ -76,7 +81,11 @@ export function DashboardShell() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 focus:outline-none sm:px-8 sm:py-9"
+        className={
+          fullMap
+            ? "h-full focus:outline-none"
+            : "mx-auto w-full min-w-0 max-w-7xl px-4 py-6 focus:outline-none sm:px-8 sm:py-9"
+        }
       >
         <Outlet />
       </main>

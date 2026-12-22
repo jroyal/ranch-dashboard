@@ -13,7 +13,7 @@ const pinColors = { Feeder: "#166534", Blind: "#9a3412", Well: "#0369a1", Other:
 const photos = { drone: "Drone · Sep 2026", aerial: "USDA aerial · May 2022" }
 const terrain = { off: "None", ground: "Ground", surface: "Surface" }
 function fit(map: L.Map, info: MapInfo) {
-  map.fitBounds(info.bounds, { padding: [10, 10], animate: false })
+  map.fitBounds(info.bounds, { padding: [12, Math.min(72, map.getSize().y / 8)], animate: false })
 }
 
 function Tiles({
@@ -25,20 +25,22 @@ function Tiles({
 }: {
   map: L.Map
   info: MapInfo
-  layer: Photo | Exclude<Terrain, "off">
+  layer: Photo | "context" | Exclude<Terrain, "off">
   opacity: number
   onFailure: () => void
 }) {
   const current = useRef<L.TileLayer | null>(null)
   useEffect(() => {
     const base = layer === "drone" || layer === "aerial"
+    const context = layer === "context"
     const tiles = L.tileLayer(`/api/map/${layer}/{z}/{x}/{y}.png`, {
-      bounds: L.latLngBounds(info.bounds).pad(layer === "aerial" ? 0.2 : 0),
+      bounds: context ? undefined : L.latLngBounds(info.bounds).pad(layer === "aerial" ? 0.2 : 0),
+      className: context ? "map-surroundings" : "",
       noWrap: true,
       minZoom: 14,
       maxZoom: 23,
-      maxNativeZoom: layer === "aerial" ? 18 : 22,
-      zIndex: base ? 1 : 2,
+      maxNativeZoom: context ? 17 : layer === "aerial" ? 18 : 22,
+      zIndex: context ? 0 : base ? 1 : 2,
       updateWhenIdle: true,
       keepBuffer: 1,
     })
@@ -92,7 +94,7 @@ function MapPanel({
   return (
     <section
       aria-label={title}
-      className="absolute inset-x-2 top-2 z-10 max-h-[calc(100%-1rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-card p-4 text-sm text-card-foreground shadow-xl sm:left-auto sm:w-80"
+      className="absolute inset-x-3 top-18 z-10 max-h-[calc(100%-6rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-card p-4 text-sm text-card-foreground shadow-xl sm:left-auto sm:w-80"
     >
       <header className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-semibold">{title}</h2>
@@ -166,9 +168,17 @@ export default function MapPage() {
         maxBounds: bounds.pad(0.28),
         maxBoundsViscosity: 1,
       })
+      const resize = () => {
+        if (!map) return
+        map.invalidateSize()
+        // Limit the widest visible span to the locally cached USGS region.
+        const span = Math.max(container.clientWidth, container.clientHeight)
+        map.setMinZoom(Math.max(14, Math.ceil(Math.log2((span * 40075017) / (256 * 10500)))))
+      }
+      resize()
       fit(map, info)
       L.control.scale({ metric: false, position: "bottomleft", maxWidth: 80 }).addTo(map)
-      observer = new ResizeObserver(() => map?.invalidateSize())
+      observer = new ResizeObserver(resize)
       observer.observe(container)
       setScene({ map, info })
     }
@@ -218,16 +228,16 @@ export default function MapPage() {
   const panel = layers || editing
   return (
     <div
-      className="space-y-4"
+      className="relative isolate h-full overflow-hidden"
       onKeyDown={(event) => {
         if (event.key === "Escape") close()
       }}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="pl-14 text-2xl font-semibold tracking-tight md:pl-0">Map</h1>
-        <div className="flex gap-1">
+      <header className="absolute top-4 right-3 z-10">
+        <h1 className="sr-only">Map</h1>
+        <div className="flex gap-2 [&_button]:h-11 [&_button]:shadow-md">
           <Button
-            variant="outline"
+            variant="secondary"
             aria-expanded={layers}
             disabled={!scene || placing || !!editing}
             onClick={() => setLayers(!layers)}
@@ -245,7 +255,7 @@ export default function MapPage() {
           </Button>
         </div>
       </header>
-      <div className="relative isolate h-[calc(100dvh-9rem)] min-h-80 overflow-hidden rounded-2xl border bg-[#18251f]">
+      <div className="relative isolate h-full overflow-hidden bg-[#18251f]">
         <div
           ref={host}
           className="ranch-map absolute inset-0 z-0"
@@ -254,6 +264,7 @@ export default function MapPage() {
         />
         {scene && (
           <>
+            <Tiles {...scene} layer="context" opacity={1} onFailure={tileError} />
             <Tiles {...scene} layer={photo} opacity={1} onFailure={tileError} />
             {relief !== "off" && (
               <Tiles {...scene} layer={relief} opacity={opacity / 100} onFailure={tileError} />
@@ -262,7 +273,7 @@ export default function MapPage() {
               <Pins map={scene.map} pins={pins} onSelect={selectPin} />
             )}
             <div
-              className="pointer-events-none absolute right-4 top-3 flex flex-col items-center text-xs font-bold text-white drop-shadow-md"
+              className="pointer-events-none absolute right-5 top-20 flex flex-col items-center text-xs font-bold text-white drop-shadow-md"
               aria-label="North is up"
             >
               N
@@ -271,7 +282,7 @@ export default function MapPage() {
                 <path d="M9 1V18L17 23Z" fill="#99aaa4" />
               </svg>
             </div>
-            <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+            <div className="absolute left-3 top-20 flex flex-col gap-1.5">
               <Button
                 variant="secondary"
                 size="icon-lg"
@@ -298,7 +309,7 @@ export default function MapPage() {
               </Button>
             </div>
             {relief !== "off" && !placing && (
-              <div className="absolute right-2 bottom-2 rounded-lg bg-black/80 px-3 py-2 text-xs text-white">
+              <div className="absolute right-2 bottom-10 rounded-lg bg-black/80 px-3 py-2 text-xs text-white">
                 {terrain[relief]} elevation · ft
                 <div className="my-1 h-2 w-36 rounded-full bg-[linear-gradient(to_right,#1c5287,#329d9f,#9fc17a,#f3d481,#b96c41,#f9eed9)]" />
                 <div className="flex justify-between">
@@ -311,7 +322,7 @@ export default function MapPage() {
             {placing && (
               <>
                 <Crosshair className="pointer-events-none absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow-[0_1px_2px_black]" />
-                <div className="absolute inset-x-2 bottom-3 mx-auto w-fit rounded-xl bg-card p-3 text-sm shadow-lg">
+                <div className="absolute inset-x-2 bottom-10 mx-auto w-fit rounded-xl bg-card p-3 text-sm shadow-lg">
                   <p className="mb-2">Move the map under the crosshair.</p>
                   <div className="flex justify-between gap-2">
                     <Button variant="ghost" onClick={close}>
@@ -335,7 +346,7 @@ export default function MapPage() {
         {(!scene || problem || tileFailed) && (
           <div
             role="status"
-            className="absolute inset-x-3 top-3 mx-auto w-fit rounded-xl bg-card px-3 py-2 text-sm shadow"
+            className="absolute inset-x-3 top-20 mx-auto w-fit rounded-xl bg-card px-3 py-2 text-sm shadow"
           >
             {problem || (tileFailed ? "Some map tiles could not load." : "Loading ranch imagery…")}
             {(problem || tileFailed) && (
@@ -504,13 +515,13 @@ export default function MapPage() {
           </MapPanel>
         )}
       </div>
-      <footer className="flex flex-wrap justify-between gap-1 text-xs text-muted-foreground">
+      <footer className="absolute inset-x-0 bottom-0 flex flex-wrap justify-between gap-x-2 bg-black/70 px-2 py-1 text-[10px] text-white sm:px-3 sm:text-xs">
         <span>
           {photos[photo]}
           {boundary ? " · Approximate boundary" : ""}
         </span>
         <span>
-          {!pins && "Pin storage unavailable · "}Map by
+          {!pins && "Pin storage unavailable · "}USDA / USGS ·{" "}
           <a href="https://leafletjs.com/" className="underline">
             Leaflet
           </a>

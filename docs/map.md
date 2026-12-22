@@ -19,7 +19,10 @@ The production API has no map routes.
 Ground estimates terrain elevation. Surface includes buildings and vegetation. Both models come from the drone survey.
 The colors show approximate elevation in feet. Values outside 220–320 feet use the nearest end color.
 The scale uses the source elevations. We have not verified a vertical datum or surveyed the boundary.
-The blank edges show the limits of image coverage.
+The map fills the viewport. Use the top left menu to return to other pages.
+USDA and [USGS National Map aerial imagery](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) fill the area around the selected photo.
+The surrounding photo can differ in date, color and detail from the survey.
+The preview uses two local exports. Panning and zooming do not call USGS.
 
 ## Manage pins
 
@@ -60,7 +63,13 @@ Check available space before copying. The three TIFFs use about 6.3 GiB. Allow a
 
 7. Verify that all three copies match their source file sizes.
 8. Run `python3 -B tools/map_tiles.py` to crop the older aerial image.
-9. Run `python3 -B tools/test_map_tiles.py`.
+9. Run `python3 -B tools/map_context.py` to prepare the surrounding imagery.
+10. Run `python3 -B tools/test_map_tiles.py`.
+
+The context script requests two square regions with rounded centers from USGS.
+It keeps the 16 km regional file `context.tif` if present and refreshes the 5.6 km file `nearby.tif`.
+If the download fails, check internet access and retry step 9.
+Restart the preview after both files are available.
 
 The crop uses `~/ranch-map/data/ranch_naip_rgb.tif`. The outline uses `~/ranch-map/data/ranch_boundary.geojson`.
 If either file is missing, restore it from the original ranch map project.
@@ -85,7 +94,7 @@ Weather and Energy require the separate API on port 8766. See [development](deve
 Restarting the preview briefly interrupts dashboard access.
 The previous launcher remains at `~/.cache/ranch-dashboard-preview/serve.before-map.py`.
 
-1. Revert the map interface commit `8231971` after checking for dependent changes.
+1. Revert changes that depend on the map interface before reverting `8231971`.
 2. Run `pnpm build`.
 3. Run `tmux respawn-pane -k -t ranch-weather-frontend 'python3 ~/.cache/ranch-dashboard-preview/serve.before-map.py'`.
 4. Verify Overview, Weather and Energy.

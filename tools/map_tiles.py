@@ -47,15 +47,16 @@ def tile_bounds(z, x, y):
     return x*size-HALF, HALF-(y+1)*size, (x+1)*size-HALF, HALF-y*size
 
 
-def in_survey(z, x, y):
+def in_survey(z, x, y, *, context=False):
     if not (14 <= z <= 22 and 0 <= x < 2**z and 0 <= y < 2**z):
         return False
     (south, west), (north, east) = json.loads(info())["bounds"]
     left, bottom, right, top = tile_bounds(z, x, y)
     def mercator(lat):
         return 6378137 * math.asinh(math.tan(math.radians(lat)))
-    return (left < east*HALF/180+350 and right > west*HALF/180-350
-            and bottom < mercator(north)+350 and top > mercator(south)-350)
+    margin = 6250 if context else 350
+    return (left < east*HALF/180+margin and right > west*HALF/180-margin
+            and bottom < mercator(north)+margin and top > mercator(south)-margin)
 
 
 def elevation(dataset):
@@ -77,7 +78,12 @@ def elevation(dataset):
 def render(layer, z, x, y):
     with SLOTS:
         dem = layer in ("ground", "surface")
-        image = gdal.Warp("", str(ROOT / FILES[layer]), format="MEM",
+        if layer == "context":
+            # The sharper export replaces the center of the wider regional photo.
+            sources = [str(ROOT / "context.tif"), str(ROOT / "nearby.tif")]
+        else:
+            sources = [str(ROOT / FILES[layer])]
+        image = gdal.Warp("", sources, format="MEM",
                           outputBounds=tile_bounds(z, x, y), dstSRS="EPSG:3857",
                           width=256, height=256, resampleAlg="bilinear",
                           dstAlpha=not dem, dstNodata=-9999 if dem else None)
@@ -99,11 +105,11 @@ def handle(request, path):
     try:
         if path == "/api/map/info":
             return request.reply(200, "application/json", info())
-        match = re.fullmatch(r"/api/map/(drone|aerial|ground|surface)/(\d{2})/(\d{1,7})/(\d{1,7})\.png", path)
+        match = re.fullmatch(r"/api/map/(drone|aerial|ground|surface|context)/(\d{2})/(\d{1,7})/(\d{1,7})\.png", path)
         if match:
             layer, *xyz = match.groups()
             xyz = tuple(map(int, xyz))
-            if in_survey(*xyz):
+            if in_survey(*xyz, context=layer == "context") and (layer != "context" or xyz[0] <= 17):
                 return request.reply(200, "image/png", render(layer, *xyz))
         request.send_error(404)
     except (OSError, RuntimeError, ValueError, KeyError, IndexError):

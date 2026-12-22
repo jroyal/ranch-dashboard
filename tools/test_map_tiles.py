@@ -13,6 +13,9 @@ class MapTests(unittest.TestCase):
             self.assertTrue(map_tiles.in_survey(16, 32768, 32768))
             self.assertFalse(map_tiles.in_survey(16, 0, 0))
             self.assertFalse(map_tiles.in_survey(30, 0, 0))
+            self.assertFalse(map_tiles.in_survey(16, 32775, 32768))
+            self.assertTrue(map_tiles.in_survey(16, 32775, 32768, context=True))
+            self.assertFalse(map_tiles.in_survey(16, 0, 0, context=True))
 
     def test_unknown_source_cannot_read_files(self):
         reply = Mock()

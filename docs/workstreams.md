@@ -67,3 +67,6 @@ Mobile preview checks confirmed 15 charts and no tables with Trailer and the wea
 Map preview uses tile renderer `c26e7de` and interface `8231971`. All 22 frontend and three tile tests passed.
 Independent browser checks covered layers, zoom and pin management at phone and desktop widths.
 Shared pins and additional geometry types remain future work.
+
+Map uses the full viewport with cached USDA and USGS surroundings. All 22 frontend and three map tests passed.
+Browser checks confirmed full coverage at 320, 390 and 1440 pixels. The local preview retains pin and layer controls.
