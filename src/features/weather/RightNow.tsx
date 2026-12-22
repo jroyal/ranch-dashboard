@@ -5,7 +5,6 @@ import {
   ChevronDown,
   CloudRain,
   Droplet,
-  Gauge,
   Warehouse,
   Caravan,
   Trees,
@@ -178,28 +177,12 @@ const primaryWidgets: Widget[] = [
   },
 ]
 
-const secondaryWidgets: Widget[] = [
-  {
-    id: "pressure",
-    title: "Relative pressure",
-    icon: Gauge,
-    color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
-    keys: ["pressure_relative_hpa", "pressure_absolute_hpa"].map((metric) =>
-      sensorKey(indoor, metric)
-    ),
-    main: sensorKey(indoor, "pressure_relative_hpa"),
-    secondary: [{ key: sensorKey(indoor, "pressure_absolute_hpa"), label: "Absolute" }],
-  },
-]
-
 function currentValue(observation: Observation, key: string) {
   const sensor = observation.sensors?.find((item) => item.key === key)
   if (sensor) return sensorValue(sensor)
   const metric = key.split("/")[1]
   if (
-    (key.startsWith(outdoor + "/") ||
-      key.startsWith(rain + "/") ||
-      metric === "pressure_relative_hpa") &&
+    (key.startsWith(outdoor + "/") || key.startsWith(rain + "/")) &&
     metric in observation.measurements
   )
     return measurement(observation, metric)
@@ -272,9 +255,13 @@ function additionalWidgets(observation: Observation): Widget[] {
   const handled = new Set([
     ...locations.flatMap((location) => location.keys),
     ...primaryWidgets.flatMap((widget) => widget.keys),
-    ...secondaryWidgets.flatMap((widget) => widget.keys),
   ])
-  const remaining = (observation.sensors ?? []).filter((sensor) => !handled.has(sensor.key))
+  const remaining = (observation.sensors ?? []).filter(
+    (sensor) =>
+      !handled.has(sensor.key) &&
+      sensor.metric !== "pressure_relative_hpa" &&
+      sensor.metric !== "pressure_absolute_hpa"
+  )
   const streams = [...new Set(remaining.map((sensor) => sensor.stream))]
   return streams.map((stream) => {
     const sensors = remaining.filter((sensor) => sensor.stream === stream)
@@ -311,7 +298,7 @@ export function RightNow({
   observation: Observation
   timezone: string
 }) {
-  const extra = [...secondaryWidgets, ...additionalWidgets(observation)]
+  const extra = additionalWidgets(observation)
   return (
     <section aria-labelledby="right-now-heading" className="space-y-4">
       <h2 id="right-now-heading" className="text-2xl font-semibold tracking-tight">
@@ -341,25 +328,27 @@ export function RightNow({
           />
         ))}
       </div>
-      <details className="group rounded-2xl border bg-card dark:bg-[#111318]">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-          More station sensors{" "}
-          <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            {extra.length} {extra.length === 1 ? "group" : "groups"}{" "}
-            <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
-          </span>
-        </summary>
-        <div className="grid grid-cols-2 gap-2.5 px-2.5 pb-2.5 lg:grid-cols-4">
-          {extra.map((widget) => (
-            <SensorWidget
-              key={widget.id}
-              widget={widget}
-              observation={observation}
-              timezone={timezone}
-            />
-          ))}
-        </div>
-      </details>
+      {extra.length > 0 && (
+        <details className="group rounded-2xl border bg-card dark:bg-[#111318]">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            More station sensors{" "}
+            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+              {extra.length} {extra.length === 1 ? "group" : "groups"}{" "}
+              <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
+            </span>
+          </summary>
+          <div className="grid grid-cols-2 gap-2.5 px-2.5 pb-2.5 lg:grid-cols-4">
+            {extra.map((widget) => (
+              <SensorWidget
+                key={widget.id}
+                widget={widget}
+                observation={observation}
+                timezone={timezone}
+              />
+            ))}
+          </div>
+        </details>
+      )}
     </section>
   )
 }

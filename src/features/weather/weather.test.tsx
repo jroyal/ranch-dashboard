@@ -233,3 +233,22 @@ it("shows a single receipt time with stale readings", async () => {
   await screen.findByText(/Stale data · Received .*6:05/)
   expect(screen.queryByText(/^Observed/)).toBeNull()
 })
+
+it("hides the extra sensor section when only barometric pressure remains", async () => {
+  const sensors = ["pressure_relative_hpa", "pressure_absolute_hpa"].map((metric) => ({
+    key: `indoor/${metric}`,
+    metric,
+    stream: "indoor",
+    family: "indoor",
+    label: "Pressure",
+    unit: "hPa",
+    value: 1013,
+  }))
+  fetchMock.mockResolvedValue(
+    Response.json({ ...data, observation: { ...data.observation, sensors } })
+  )
+  renderWeather()
+  await screen.findByText("Right now")
+  expect(screen.queryByText(/More station sensors/)).toBeNull()
+  expect(screen.queryByText(/1013|1,013/)).toBeNull()
+})

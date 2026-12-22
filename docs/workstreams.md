@@ -49,3 +49,5 @@ Energy now shows solar power, ranch use, battery activity, and estimated daily t
 The daily counter scale still needs verification. All 19 tests, code checks, and the build passed.
 Independent browser review confirmed both chart lines at 320, 390, and 1440 pixels.
 The detailed charts and history tabs passed phone checks. The change is in local preview only.
+
+Weather hides barometric pressure and empty sensor groups. Pressure collection continues. All 20 tests, checks, and the build passed.
