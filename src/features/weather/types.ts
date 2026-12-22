@@ -62,9 +62,3 @@ export interface WeatherData {
   timezone: string
   forecasts: { nws: Forecast; open_meteo: Forecast }
 }
-
-export type WeatherLayout = "outlook" | "planner"
-
-export function parseLayout(value: unknown): WeatherLayout | undefined {
-  return value === "outlook" || value === "planner" ? value : undefined
-}

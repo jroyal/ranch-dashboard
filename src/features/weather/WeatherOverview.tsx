@@ -15,11 +15,7 @@ export function WeatherOverview() {
         <h2 id="weather-overview-heading" className="text-xl font-semibold">
           Weather
         </h2>
-        <Link
-          to="/weather"
-          search={{ layout: undefined }}
-          className={buttonVariants({ variant: "outline", size: "lg" })}
-        >
+        <Link to="/weather" className={buttonVariants({ variant: "outline", size: "lg" })}>
           Weather dashboard <ArrowRight aria-hidden />
         </Link>
       </div>

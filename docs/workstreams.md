@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Foundation | Complete | Routing, shared shell, theme, and live overview; implementation `62165ac` |
 | Energy | Complete | Energy dashboard extraction and polling; implementation `597de5b` |
-| Weather | Right now revision; owner feedback pending | Ranch observations and two forecast layouts; implementation `9f6d055` |
+| Weather | Iterating on Outlook | Ranch observations and selectable Open-Meteo and NWS forecasts |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | Camera views |
 | Map | Backlog | Ranch map |
@@ -31,3 +31,6 @@ Backend sensor series commit: `1b0919f`.
 The build, checks, and 18 frontend tests passed. Browser review checked 320, 390, and 1440 pixels in both themes.
 QA reverified wind behavior. The owner preview remains local, with feedback pending.
 No deployment was made.
+
+Outlook is the only Weather view. All 16 remaining tests, code checks, and the build passed.
+Browser checks confirmed that old Planner links and saved preferences open Outlook.

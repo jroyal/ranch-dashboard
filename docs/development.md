@@ -19,9 +19,9 @@ Follow `~/ranch-data/docs/specs/weather-dashboard-api.md` for private configurat
 
 1. Start the temporary API on `127.0.0.1:8766` as described in the API runbook.
 2. Start Vite with `VITE_DEV_API_PROXY_TARGET=http://127.0.0.1:8766 pnpm dev`.
-3. Open `/weather` and compare Outlook and Planner.
+3. Open `/weather`.
 4. Check each source status and timestamp.
-5. Record owner feedback for both layouts.
+5. Switch between Open-Meteo and NWS.
 
 The page should show station data and separate provider forecasts.
 If a source is unavailable, follow the API runbook troubleshooting steps.

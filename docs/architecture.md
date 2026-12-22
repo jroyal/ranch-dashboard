@@ -12,6 +12,6 @@ TanStack Query shares `/api/dashboard` data between the pages. It refreshes ever
 See [workstreams](workstreams.md) for current status.
 
 Weather preview adds `/weather` and an overview card. Both share `/api/weather` through TanStack Query.
-The query refreshes every five minutes while active. Outlook and Planner layouts use the same data.
+The query refreshes every five minutes while active. Outlook shows ranch readings and the selected forecast provider.
 The API reports station observations, NWS, and Open-Meteo separately. Each source has its own status.
 The API runbook is `~/ranch-data/docs/specs/weather-dashboard-api.md`.

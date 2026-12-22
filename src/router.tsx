@@ -7,7 +7,6 @@ import {
 
 import { DashboardShell } from "./shell"
 import { Overview } from "./features/overview/Overview"
-import { parseLayout } from "./features/weather/types"
 
 const rootRoute = createRootRoute({
   component: DashboardShell,
@@ -26,7 +25,6 @@ const energyRoute = createRoute({
 const weatherRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/weather",
-  validateSearch: (search: Record<string, unknown>) => ({ layout: parseLayout(search.layout) }),
   component: lazyRouteComponent(() => import("./features/weather/WeatherPage")),
 })
 

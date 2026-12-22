@@ -1,9 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { WeatherContent } from "./WeatherPage"
+import WeatherPage from "./WeatherPage"
 import type { Forecast, WeatherData } from "./types"
-import { parseLayout } from "./types"
 
 const period = {
   start: "2099-12-22T12:00:00Z",
@@ -59,35 +58,23 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function renderWeather(layout: "outlook" | "planner") {
-  const setLayout = vi.fn()
+function renderWeather() {
   render(
     <QueryClientProvider client={client}>
-      <WeatherContent layout={layout} setLayout={setLayout} />
+      <WeatherPage />
     </QueryClientProvider>
   )
-  return setLayout
 }
 
 it("renders the station and both independent hourly and daily outlooks", async () => {
   fetchMock.mockResolvedValue(Response.json(data))
-  const setLayout = renderWeather("outlook")
+  renderWeather()
   await screen.findByText("60.8 °F")
   expect(screen.getByText("0 mm")).toBeTruthy()
   expect(screen.getByRole("link", { name: "Source: Open-Meteo" })).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: "NWS" }))
   expect(screen.getByRole("link", { name: "Source: NWS" })).toBeTruthy()
   expect(localStorage.getItem("ranch-weather-source")).toBe("nws")
-  fireEvent.click(screen.getByRole("button", { name: "Planner" }))
-  expect(setLayout).toHaveBeenCalledWith("planner")
-})
-it("compares the same hourly timestamps and switches to daily outlook", async () => {
-  fetchMock.mockResolvedValue(Response.json(data))
-  renderWeather("planner")
-  await screen.findByRole("table", { name: "Hourly forecast comparison" })
-  fireEvent.click(screen.getByRole("button", { name: "Daily outlook" }))
-  expect(screen.getByRole("table", { name: "NWS daily forecast" })).toBeTruthy()
-  expect(screen.getByRole("table", { name: "Open-Meteo daily forecast" })).toBeTruthy()
 })
 it("keeps station observations visible with an unavailable provider", async () => {
   fetchMock.mockResolvedValue(
@@ -105,7 +92,7 @@ it("keeps station observations visible with an unavailable provider", async () =
       },
     })
   )
-  renderWeather("outlook")
+  renderWeather()
   await screen.findByText("60.8 °F")
   fireEvent.click(screen.getByRole("button", { name: "NWS" }))
   expect(screen.getByText("Provider unavailable")).toBeTruthy()
@@ -114,16 +101,11 @@ it("reports a failed weather API refresh", async () => {
   fetchMock
     .mockResolvedValueOnce(Response.json(data))
     .mockResolvedValue(new Response(null, { status: 503 }))
-  renderWeather("outlook")
+  renderWeather()
   await screen.findByText("60.8 °F")
   fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
   await screen.findByRole("alert")
   expect(screen.getByText("60.8 °F")).toBeTruthy()
-})
-it("accepts only known URL layout settings", () => {
-  expect(parseLayout("outlook")).toBe("outlook")
-  expect(parseLayout("planner")).toBe("planner")
-  expect(parseLayout("bogus")).toBeUndefined()
 })
 
 it("marks a ranch-local date boundary and preserves missing hourly readings", async () => {
@@ -143,7 +125,7 @@ it("marks a ranch-local date boundary and preserves missing hourly readings", as
       },
     })
   )
-  renderWeather("outlook")
+  renderWeather()
   await screen.findByRole("heading", { name: "Next 24 hours" })
   expect(screen.getByLabelText("Tuesday")).toBeTruthy()
   expect(screen.getByLabelText(/Unknown condition|—, Clear/)).toBeTruthy()
@@ -164,7 +146,7 @@ it("defaults to NWS when Open-Meteo is unavailable", async () => {
       },
     })
   )
-  renderWeather("outlook")
+  renderWeather()
   await screen.findByRole("heading", { name: "NWS forecast" })
   expect(screen.getByRole("button", { name: "NWS" }).getAttribute("aria-pressed")).toBe("true")
 })
@@ -215,7 +197,7 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
       },
     })
   )
-  renderWeather("outlook")
+  renderWeather()
   const region = await screen.findByRole("region", { name: "Right now" })
   expect(region.textContent).toContain("59 °F")
   expect(region.textContent).toContain("Ranch station")

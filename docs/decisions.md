@@ -7,8 +7,7 @@
 - The primary agent implements changes directly by default. Follow the [delegation and review guidance](../AGENTS.md) for significant or isolated work.
 - Keep commits scoped to the assigned work. Stage explicit paths before each commit.
 - Show independent forecast sources and their status. Do not combine their forecasts.
-- Keep both Weather layouts in local preview for owner feedback before selecting a direction.
-- Give Outlook a compact forecast chart with hourly columns and daily temperature ranges. Keep Planner available for comparison.
+- Give Outlook a compact forecast chart with hourly columns and daily temperature ranges.
 - Show the Open-Meteo forecast by default. Let the owner select NWS and remember the selection.
 - Use the provider's temperature limits. Show unavailable limits as missing.
 - Show measured ranch conditions in Right now. Keep provider forecasts in their own section.

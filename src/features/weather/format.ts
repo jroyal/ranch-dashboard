@@ -1,18 +1,5 @@
 import type { Observation } from "./types"
 
-export const metrics = [
-  { key: "air_temperature_c", label: "Temperature" },
-  { key: "relative_humidity_pct", label: "Humidity" },
-  { key: "wind_speed_mps", label: "Wind" },
-  { key: "wind_gust_mps", label: "Wind gust" },
-  { key: "wind_direction_deg", label: "Wind direction" },
-  { key: "pressure_relative_hpa", label: "Pressure" },
-  { key: "rain_rate_mm_h", label: "Rain rate" },
-  { key: "rain_day_mm", label: "Rain today" },
-  { key: "solar_irradiance_w_m2", label: "Solar irradiance" },
-  { key: "uv_index", label: "UV index" },
-] as const
-
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
 
 export function amount(value: number | null | undefined, unit: string) {
