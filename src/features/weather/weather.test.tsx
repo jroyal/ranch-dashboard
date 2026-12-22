@@ -70,6 +70,8 @@ it("renders the station and both independent hourly and daily outlooks", async (
   fetchMock.mockResolvedValue(Response.json(data))
   renderWeather()
   await screen.findByText("60.8 °F")
+  expect(screen.queryByText("Available")).toBeNull()
+  expect(screen.getByText(/^Forecast fetched/)).toBeTruthy()
   expect(screen.getByText("0 mm")).toBeTruthy()
   expect(screen.getByRole("link", { name: "Source: Open-Meteo" })).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: "NWS" }))
@@ -214,4 +216,16 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   expect(screen.getByText("Temperature & humidity 2")).toBeTruthy()
   expect(screen.queryByText("Temperature & humidity 1")).toBeNull()
   await screen.findByRole("heading", { name: "Source-reported battery state code" })
+})
+
+it("shows a single receipt time with stale readings", async () => {
+  fetchMock.mockResolvedValue(
+    Response.json({
+      ...data,
+      observation: { ...data.observation, status: "stale", received_at: "2099-12-22T12:05:00Z" },
+    })
+  )
+  renderWeather()
+  await screen.findByText(/Stale data · Received .*6:05/)
+  expect(screen.queryByText(/^Observed/)).toBeNull()
 })

@@ -1,30 +1,15 @@
 import { useState } from "react"
 import { RefreshCcw } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { amount, dateTime, localTime, temperature } from "./format"
-import type { Forecast, WeatherData, WeatherStatus } from "./types"
+import { amount, dateTime, localTime, temperature, weatherStatusLine } from "./format"
+import type { Forecast, WeatherData } from "./types"
 import { useWeather } from "./useWeather"
 
 import { WeeklyOutlook } from "./WeeklyOutlook"
 import { WeatherIcon } from "./WeatherIcon"
 import { RightNow } from "./RightNow"
-
-function Status({ status }: { status: WeatherStatus }) {
-  return (
-    <Badge variant={status === "ok" ? "secondary" : "destructive"}>
-      {status === "ok"
-        ? "Available"
-        : status === "stale"
-          ? "Stale data"
-          : status === "missing"
-            ? "No observations"
-            : "Unavailable"}
-    </Badge>
-  )
-}
 
 function upcomingHours(forecast: Forecast) {
   const now = Date.now()
@@ -158,10 +143,7 @@ function Outlook({ data }: { data: WeatherData }) {
         className="-mx-4 min-w-0 space-y-8 bg-card px-5 py-5 sm:mx-0 sm:rounded-2xl sm:border sm:px-6 dark:bg-black"
       >
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold tracking-tight">{forecast.source} forecast</h2>
-            <Status status={forecast.status} />
-          </div>
+          <h2 className="text-xl font-semibold tracking-tight">{forecast.source} forecast</h2>
           <div role="group" aria-label="Forecast source" className="flex flex-wrap gap-2">
             {(["open_meteo", "nws"] as const).map((key) => (
               <Button
@@ -180,7 +162,12 @@ function Outlook({ data }: { data: WeatherData }) {
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Forecast fetched {dateTime(forecast.fetched_at, data.timezone)}
+            {weatherStatusLine(
+              forecast.status,
+              forecast.fetched_at,
+              data.timezone,
+              "Forecast fetched"
+            )}
           </p>
           {forecast.error && (
             <p role="status" className="text-sm text-muted-foreground">

@@ -1,4 +1,4 @@
-import type { Observation } from "./types"
+import type { Observation, WeatherStatus } from "./types"
 
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
 
@@ -41,4 +41,35 @@ export function dateTime(value: string | null, timezone: string) {
     minute: "2-digit",
     timeZoneName: "short",
   })
+}
+
+export function weatherStatusLine(
+  status: WeatherStatus,
+  timestamp: string | null,
+  timezone: string,
+  label: string
+) {
+  const warning = {
+    ok: "",
+    stale: "Stale data",
+    missing: "No observations",
+    unavailable: "Unavailable",
+  }[status]
+  return [warning, timestamp && `${label} ${dateTime(timestamp, timezone)}`]
+    .filter(Boolean)
+    .join(" · ")
+}
+
+export function stationStatusLine(observation: Observation, timezone: string) {
+  const label = observation.received_at
+    ? "Received"
+    : observation.timestamp_basis === "source"
+      ? "Observed"
+      : "Sample time"
+  return weatherStatusLine(
+    observation.status,
+    observation.received_at ?? observation.observed_at,
+    timezone,
+    label
+  )
 }

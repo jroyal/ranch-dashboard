@@ -37,3 +37,6 @@ Browser checks confirmed that old Planner links and saved preferences open Outlo
 
 Right now shows Outdoor, Barn, and Trailer temperatures and humidity. The Trailer location needs confirmation.
 All 16 tests, code checks, and the build passed. Each history opened at 320, 390, and 1440 pixels.
+
+Weather shows receipt and forecast retrieval times without availability badges. Stale and missing data warnings remain inline.
+All 17 tests, code checks, and the build passed. The browser preview showed both timestamps.

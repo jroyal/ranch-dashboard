@@ -14,8 +14,7 @@ import {
   Thermometer,
   Wind,
 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { amount, dateTime, measurement, temperature } from "./format"
+import { amount, stationStatusLine, measurement, temperature } from "./format"
 import { SensorDetails, compassDirection } from "./SensorDetails"
 import type { Observation, StationSensor } from "./types"
 
@@ -322,22 +321,11 @@ export function RightNow({
   timezone: string
 }) {
   const extra = [...secondaryWidgets, ...additionalWidgets(observation)]
-  const status =
-    observation.status === "ok"
-      ? "Available"
-      : observation.status === "stale"
-        ? "Stale data"
-        : observation.status === "missing"
-          ? "No observations"
-          : "Unavailable"
   return (
     <section aria-labelledby="right-now-heading" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="right-now-heading" className="text-2xl font-semibold tracking-tight">
-          Right now
-        </h2>
-        <Badge variant={observation.status === "ok" ? "secondary" : "destructive"}>{status}</Badge>
-      </div>
+      <h2 id="right-now-heading" className="text-2xl font-semibold tracking-tight">
+        Right now
+      </h2>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <RadioTower
           aria-hidden
@@ -345,11 +333,7 @@ export function RightNow({
         />{" "}
         Ranch station · Ecowitt
       </div>
-      <p className="text-xs text-muted-foreground">
-        {observation.timestamp_basis === "source" ? "Observed" : "Sample time"}{" "}
-        {dateTime(observation.observed_at, timezone)}
-        {observation.received_at && ` · Received ${dateTime(observation.received_at, timezone)}`}
-      </p>
+      <p className="text-xs text-muted-foreground">{stationStatusLine(observation, timezone)}</p>
       {observation.error && (
         <p role="status" className="rounded-lg border border-destructive/30 p-3 text-sm">
           {observation.error}

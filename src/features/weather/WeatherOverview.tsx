@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, CloudSun, Droplets, Wind } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card"
 import { useWeather } from "./useWeather"
-import { measurement, dateTime } from "./format"
+import { measurement, stationStatusLine } from "./format"
 
 export function WeatherOverview() {
   const query = useWeather()
@@ -21,14 +20,7 @@ export function WeatherOverview() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="flex flex-wrap items-center gap-2">
-            Ecowitt ranch station{" "}
-            {observation && (
-              <Badge variant={observation.status === "ok" ? "secondary" : "destructive"}>
-                {observation.status === "ok" ? "Available" : observation.status}
-              </Badge>
-            )}
-          </CardTitle>
+          <CardTitle>Ecowitt ranch station</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {observation && (
@@ -64,8 +56,7 @@ export function WeatherOverview() {
           )}
           {observation && query.data && (
             <p className="text-xs text-muted-foreground">
-              {observation.timestamp_basis === "source" ? "Observed" : "Sample time"}{" "}
-              {dateTime(observation.observed_at, query.data.timezone)}
+              {stationStatusLine(observation, query.data.timezone)}
             </p>
           )}
         </CardContent>
