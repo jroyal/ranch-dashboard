@@ -22,6 +22,8 @@ export interface ForecastPeriod {
   end: string | null
   name: string
   temperature_c: number | null
+  temperature_min_c?: number | null
+  is_daytime?: boolean | null
   precipitation_probability_pct: number | null
   wind_speed: string | null
   summary: string | null
