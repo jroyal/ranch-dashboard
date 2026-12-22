@@ -15,15 +15,14 @@ function apiUrl(path: string): string {
   return `${API_BASE_URL}${normalizedPath}`
 }
 
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(apiUrl(path), { headers: { Accept: "application/json" } })
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(apiUrl(path), { headers: { Accept: "application/json" }, signal })
   if (!response.ok) {
-    const text = await response.text()
-    throw new Error(`${apiUrl(path)} returned ${response.status}: ${text}`)
+    throw new Error(`Energy API returned HTTP ${response.status}.`)
   }
   return response.json() as Promise<T>
 }
 
-export async function loadDashboardData(): Promise<DashboardData> {
-  return getJson<DashboardData>("dashboard")
+export async function loadDashboardData(signal?: AbortSignal): Promise<DashboardData> {
+  return getJson<DashboardData>("dashboard", signal)
 }
