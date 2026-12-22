@@ -134,6 +134,12 @@ function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: 
       <p className="text-xs text-muted-foreground">
         Last reading {dateTime(sensor.observed_at, timezone)}
       </p>
+      {sensor.metric === "vapor_pressure_deficit_kpa" && (
+        <p className="text-sm text-muted-foreground">
+          Higher numbers mean the air can draw more moisture from plants and soil. Lower numbers
+          mean the air has less room for moisture.
+        </p>
+      )}
       {direction && <WindCompass direction={latest} />}
       <p className="text-xs text-muted-foreground">
         Last 24 hours · {sensor.occupied_bins} of {sensor.expected_bins} intervals with data

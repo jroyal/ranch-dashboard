@@ -40,3 +40,5 @@ All 16 tests, code checks, and the build passed. Each history opened at 320, 390
 
 Weather shows receipt and forecast retrieval times without availability badges. Stale and missing data warnings remain inline.
 All 17 tests, code checks, and the build passed. The browser preview showed both timestamps.
+
+Outdoor humidity shows a percentage. The details explain vapor pressure deficit. All 17 tests, checks, and the build passed.

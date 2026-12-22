@@ -138,14 +138,14 @@ const primaryWidgets: Widget[] = [
   },
   {
     id: "humidity",
-    title: "Humidity",
+    title: "Outdoor humidity",
     icon: Droplet,
     color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300",
     keys: ["relative_humidity_pct", "vapor_pressure_deficit_kpa"].map((metric) =>
       sensorKey(outdoor, metric)
     ),
     main: sensorKey(outdoor, "relative_humidity_pct"),
-    secondary: [{ key: sensorKey(outdoor, "vapor_pressure_deficit_kpa"), label: "VPD" }],
+    secondary: [],
   },
   {
     id: "rain",
