@@ -10,3 +10,8 @@ During local development, Vite proxies `/api` to `127.0.0.1:8765` by default.
 TanStack Router serves the overview at `/` and energy at `/energy`. The shared shell provides navigation and theme controls.
 TanStack Query shares `/api/dashboard` data between the pages. It refreshes every five minutes while active.
 See [workstreams](workstreams.md) for current status.
+
+Weather preview adds `/weather` and an overview card. Both share `/api/weather` through TanStack Query.
+The query refreshes every five minutes while active. Outlook and Planner layouts use the same data.
+The API reports station observations, NWS, and Open-Meteo separately. Each source has its own status.
+The API runbook is `~/ranch-data/docs/specs/weather-dashboard-api.md`.

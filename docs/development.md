@@ -11,12 +11,28 @@
 The dashboard should load and request API data. If data does not load, check the API and Vite proxy.
 Do not commit `.env.local` or credentials.
 
+## Weather local preview
+
+The API preview requires Ecowitt schema revision `20260911_0002` and a running Postgres service.
+The migration is a pre-existing uncommitted dependency in `~/ranch-data`. Do not alter or remove it.
+Follow `~/ranch-data/docs/specs/weather-dashboard-api.md` for private configuration and API startup.
+
+1. Start the temporary API on `127.0.0.1:8766` as described in the API runbook.
+2. Start Vite with `VITE_DEV_API_PROXY_TARGET=http://127.0.0.1:8766 pnpm dev`.
+3. Open `/weather` and compare Outlook and Planner.
+4. Check each source status and timestamp.
+5. Record owner feedback for both layouts.
+
+The page should show station data and separate provider forecasts.
+If a source is unavailable, follow the API runbook troubleshooting steps.
+Keep coordinates in private server configuration. Stop the temporary API after validation.
+
 ## Validate
 
 1. Run `pnpm build`.
 2. Run `pnpm check`.
 3. Run `pnpm test`.
-4. Check direct navigation to `/` and `/energy`.
+4. Check direct navigation to `/`, `/energy`, and `/weather`.
 5. Check the affected routes and data states in a browser.
 
 The commands should complete without errors. If a check fails, correct the issue and run it again.
@@ -25,6 +41,9 @@ The commands should complete without errors. If a check fails, correct the issue
 Browser checks cover chart layout and the actual refresh timer.
 
 ## Roll back
+
+For Weather rollback, revert its frontend changes and API route and modules in dependency order.
+Preserve the existing Ecowitt ingestion schema and collector. See the API runbook.
 
 The initial known-good commit is `caeb344`. Later commits have dependencies on earlier commits.
 For a full rollback, review later commits and revert dependent commits in reverse chronological order.

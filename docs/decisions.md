@@ -6,3 +6,5 @@
 - Use Oxlint and Oxfmt for linting and formatting.
 - The manager delegates implementation only to Terra and Sol. Use independent reviews.
 - Keep commits scoped to the assigned work. Stage explicit paths before each commit.
+- Show independent forecast sources and their status. Do not combine their forecasts.
+- Keep both Weather layouts in local preview for owner feedback before selecting a direction.
