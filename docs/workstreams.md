@@ -55,3 +55,5 @@ Weather hides barometric pressure and empty sensor groups. Pressure collection c
 Mobile navigation now opens from the left edge or the menu button. Desktop navigation stays visible.
 Browser touch tests confirmed swipe gestures in both directions. The weekly forecast uses equal bar heights.
 All 20 tests, checks, and the build passed. Labels fit at 320, 402, and 1440 pixels.
+
+Weekly temperatures use colored bars without background tracks. Mobile dark mode, all 20 tests, checks, and the build passed.

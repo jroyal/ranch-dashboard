@@ -91,7 +91,6 @@ function Range({ day, min, max }: { day: WeeklyDay; min: number; max: number }) 
       role="img"
       aria-label={`Low ${low == null ? "unavailable" : low + " degrees Fahrenheit"}, high ${high == null ? "unavailable" : high + " degrees Fahrenheit"}`}
     >
-      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted/60" />
       <div
         className={`absolute flex h-full items-center rounded-xl px-2 text-sm font-semibold tabular-nums text-[#241a11] ${single ? "justify-center" : "justify-between"} ${warm ? "bg-[#ffa36f]" : "bg-[#ffe08a]"}`}
         style={{ left: inset(start - min), right: inset(max - end) }}
