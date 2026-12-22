@@ -112,7 +112,10 @@ function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: 
       <YAxis domain={direction ? [0, 360] : ["auto", "auto"]} width={44} tickLine={false} />
       <Tooltip
         labelFormatter={(time) => dateTime(new Date(Number(time)).toISOString(), timezone)}
-        formatter={(value) => [amount(Number(value), unit), sensor.label]}
+        formatter={(value) => [
+          amount(typeof value === "number" ? value : null, unit),
+          sensor.label,
+        ]}
         contentStyle={{
           background: "var(--popover)",
           color: "var(--popover-foreground)",
