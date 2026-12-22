@@ -28,7 +28,13 @@ const weatherRoute = createRoute({
   component: lazyRouteComponent(() => import("./features/weather/WeatherPage")),
 })
 
-const routeTree = rootRoute.addChildren([overviewRoute, energyRoute, weatherRoute])
+const mapRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/map",
+  component: lazyRouteComponent(() => import("./features/map/MapPage")),
+})
+
+const routeTree = rootRoute.addChildren([overviewRoute, energyRoute, weatherRoute, mapRoute])
 export const router = createRouter({ routeTree })
 
 declare module "@tanstack/react-router" {
