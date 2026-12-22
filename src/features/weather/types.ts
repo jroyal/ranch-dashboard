@@ -1,0 +1,50 @@
+export type WeatherStatus = "ok" | "stale" | "unavailable" | "missing"
+
+export interface Measurement {
+  value: number | null
+  unit: string
+}
+
+export interface Observation {
+  source: "Ecowitt"
+  status: WeatherStatus
+  observed_at: string | null
+  received_at: string | null
+  timestamp_basis: string | null
+  age_seconds: number | null
+  error: string | null
+  measurements: Record<string, Measurement>
+  history: { observed_at: string; measurements: Record<string, number | null> }[]
+}
+
+export interface ForecastPeriod {
+  start: string
+  end: string | null
+  name: string
+  temperature_c: number | null
+  precipitation_probability_pct: number | null
+  wind_speed: string | null
+  summary: string | null
+}
+
+export interface Forecast {
+  source: "NWS" | "Open-Meteo"
+  status: WeatherStatus
+  fetched_at: string | null
+  error: string | null
+  attribution_url: string
+  hourly: ForecastPeriod[]
+  periods: ForecastPeriod[]
+}
+
+export interface WeatherData {
+  observation: Observation
+  timezone: string
+  forecasts: { nws: Forecast; open_meteo: Forecast }
+}
+
+export type WeatherLayout = "outlook" | "planner"
+
+export function parseLayout(value: unknown): WeatherLayout | undefined {
+  return value === "outlook" || value === "planner" ? value : undefined
+}

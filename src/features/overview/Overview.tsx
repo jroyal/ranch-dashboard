@@ -7,6 +7,8 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useEnergyDashboard } from "@/features/energy/useEnergyDashboard"
 
+import { WeatherOverview } from "@/features/weather/WeatherOverview"
+
 const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 })
 function power(value: number | null) {
   return value === null ? "Unavailable" : `${numberFormat.format(value / 1000)} kW`
@@ -104,6 +106,7 @@ export function Overview() {
           </p>
         )}
       </section>
+      <WeatherOverview />
     </div>
   )
 }

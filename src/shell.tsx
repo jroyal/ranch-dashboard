@@ -1,12 +1,13 @@
 import { useLayoutEffect, useState } from "react"
 import { Link, Outlet } from "@tanstack/react-router"
-import { LayoutDashboard, Moon, Sun, Zap, Mountain } from "lucide-react"
+import { LayoutDashboard, Moon, Sun, Zap, Mountain, CloudSun } from "lucide-react"
 
 import { Button } from "./components/ui/button"
 
 const links = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
   { to: "/energy", label: "Energy", icon: Zap },
+  { to: "/weather", label: "Weather", icon: CloudSun },
 ] as const
 
 function initialTheme() {

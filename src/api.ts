@@ -15,10 +15,10 @@ function apiUrl(path: string): string {
   return `${API_BASE_URL}${normalizedPath}`
 }
 
-async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(apiUrl(path), { headers: { Accept: "application/json" }, signal })
   if (!response.ok) {
-    throw new Error(`Energy API returned HTTP ${response.status}.`)
+    throw new Error(`API returned HTTP ${response.status}.`)
   }
   return response.json() as Promise<T>
 }

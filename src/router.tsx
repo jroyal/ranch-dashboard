@@ -7,6 +7,7 @@ import {
 
 import { DashboardShell } from "./shell"
 import { Overview } from "./features/overview/Overview"
+import { parseLayout } from "./features/weather/types"
 
 const rootRoute = createRootRoute({
   component: DashboardShell,
@@ -22,7 +23,14 @@ const energyRoute = createRoute({
   component: lazyRouteComponent(() => import("./App")),
 })
 
-const routeTree = rootRoute.addChildren([overviewRoute, energyRoute])
+const weatherRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/weather",
+  validateSearch: (search: Record<string, unknown>) => ({ layout: parseLayout(search.layout) }),
+  component: lazyRouteComponent(() => import("./features/weather/WeatherPage")),
+})
+
+const routeTree = rootRoute.addChildren([overviewRoute, energyRoute, weatherRoute])
 export const router = createRouter({ routeTree })
 
 declare module "@tanstack/react-router" {
