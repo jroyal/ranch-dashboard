@@ -7,7 +7,7 @@
 | Weather | Iterating on Outlook | Ranch observations and selectable Open-Meteo and NWS forecasts |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | [Stealth Cam research](game-cameras.md) · Source reviewed. Live access untested. |
-| Map | Backlog | Ranch map |
+| Map | Local preview | [Aerial photos, heights, boundary and browser pins](map.md) |
 | Alerts | Backlog | Alert views |
 
 Independent QA passed against the live API and simulated HTTP 503 responses.
@@ -63,3 +63,7 @@ The menu button and all three tap dismissal methods passed in Chromium touch emu
 Weather sensor history uses graphs without raw reading tables. The station receipt time appears once.
 The Trailer card omits the location note. All 20 tests, checks, and the build passed.
 Mobile preview checks confirmed 15 charts and no tables with Trailer and the weather widgets open.
+
+Map preview uses tile renderer `c26e7de` and interface `8231971`. All 22 frontend and three tile tests passed.
+Independent browser checks covered layers, zoom and pin management at phone and desktop widths.
+Shared pins and additional geometry types remain future work.

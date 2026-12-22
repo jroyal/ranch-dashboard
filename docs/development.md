@@ -31,7 +31,7 @@ Keep coordinates in private server configuration. Stop the temporary API after v
 
 The temporary API runs on localhost port `8766` in tmux session `ranch-weather-preview`.
 The restricted LAN and Tailscale static preview runs on port `5178` in session `ranch-weather-frontend`.
-The static preview uses `~/.cache/ranch-dashboard-preview/serve.py`.
+The launcher at `~/.cache/ranch-dashboard-preview/serve.py` runs `tools/preview.py`. See the [map runbook](map.md).
 Production does not yet serve Weather and returns HTTP 404 for its API.
 
 1. Check `http://127.0.0.1:5178/api/weather` for an HTTP 200 JSON response.

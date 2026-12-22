@@ -20,3 +20,5 @@
 - Show solar production, ranch use, and battery power in watts. Report battery charging from its own reading.
 - Show daily totals in kilowatt-hours. Label unverified totals as estimates.
 - Keep diagnostics and detailed history in expandable sections on Energy.
+- Keep map imagery in a private cache outside the static build. Render only requested tiles.
+- Keep pins separate from imagery. Use browser storage during preview and GeoJSON for portable copies.
