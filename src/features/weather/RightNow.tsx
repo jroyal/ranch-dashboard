@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useId, useState } from "react"
 import {
   Activity,
   Battery,
@@ -56,71 +56,21 @@ const locations = [
     metrics: ["air_temperature_c", "relative_humidity_pct", "battery_state_code"],
   },
 ].map((location) => ({
-  ...location,
+  id: location.stream,
+  title: location.name,
+  icon: location.icon,
+  color: location.color,
+  main: sensorKey(location.stream, "air_temperature_c"),
+  secondary: [{ key: sensorKey(location.stream, "relative_humidity_pct"), label: "Humidity" }],
   keys: location.metrics.map((metric) => sensorKey(location.stream, metric)),
 }))
-
-function LocationTemperatures({
-  observation,
-  timezone,
-}: {
-  observation: Observation
-  timezone: string
-}) {
-  const [selected, setSelected] = useState<(typeof locations)[number]>()
-  return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {locations.map((location) => {
-          const Icon = location.icon
-          const open = selected === location
-          return (
-            <button
-              key={location.stream}
-              type="button"
-              aria-expanded={open}
-              aria-controls="location-history"
-              onClick={() => setSelected(open ? undefined : location)}
-              className={`min-w-0 cursor-pointer rounded-2xl p-3 text-left first:col-span-2 sm:first:col-span-1 sm:p-4 focus-visible:outline-2 aria-expanded:ring-2 ${location.color}`}
-            >
-              <span className="flex items-center gap-1.5 text-sm font-semibold">
-                <Icon className="size-4" aria-hidden />
-                {location.name}
-                <ChevronDown aria-hidden className={`ml-auto size-4 ${open ? "rotate-180" : ""}`} />
-              </span>
-              <span className="my-2 block text-[clamp(1.375rem,7.5vw,2.75rem)] font-bold leading-tight tracking-tighter text-foreground tabular-nums sm:text-3xl xl:text-4xl">
-                {currentValue(observation, sensorKey(location.stream, "air_temperature_c"))}
-              </span>
-              <span className="flex items-center gap-1 text-xs">
-                <Droplet aria-hidden className="size-3" />
-                {currentValue(
-                  observation,
-                  sensorKey(location.stream, "relative_humidity_pct")
-                )}{" "}
-                humidity
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      <div id="location-history" hidden={!selected} className="rounded-2xl border bg-card p-3">
-        {selected && (
-          <>
-            <h3 className="mb-2 font-semibold">{selected.name} history</h3>
-            <SensorDetails observation={observation} timezone={timezone} keys={selected.keys} />
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
 
 const primaryWidgets: Widget[] = [
   {
     id: "wind",
     title: "Wind",
     icon: Wind,
-    color: "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300",
+    color: "bg-indigo-50 text-indigo-800 dark:bg-[#1a2039] dark:text-indigo-300",
     keys: ["wind_speed_mps", "wind_gust_mps", "wind_direction_deg"].map((metric) =>
       sensorKey(outdoor, metric)
     ),
@@ -132,9 +82,9 @@ const primaryWidgets: Widget[] = [
   },
   {
     id: "humidity",
-    title: "Outdoor humidity",
+    title: "Humidity",
     icon: Droplet,
-    color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300",
+    color: "bg-cyan-50 text-cyan-800 dark:bg-[#10282d] dark:text-cyan-300",
     keys: ["relative_humidity_pct", "vapor_pressure_deficit_kpa"].map((metric) =>
       sensorKey(outdoor, metric)
     ),
@@ -145,7 +95,7 @@ const primaryWidgets: Widget[] = [
     id: "solar",
     title: "Solar radiation",
     icon: Sun,
-    color: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+    color: "bg-amber-50 text-amber-800 dark:bg-[#2a2119] dark:text-amber-300",
     keys: ["solar_irradiance_w_m2", "uv_index"].map((metric) => sensorKey(outdoor, metric)),
     main: sensorKey(outdoor, "solar_irradiance_w_m2"),
     secondary: [{ key: sensorKey(outdoor, "uv_index"), label: "UV index" }],
@@ -177,123 +127,133 @@ const rainfall = [
   ["rain_rate_mm_h", "Rain rate"],
   ["rain_event_mm", "Event"],
   ["rain_hour_mm", "Hourly"],
-  ["rain_24h_mm", "Last 24 hours"],
-  ["rain_week_mm", "This week"],
-  ["rain_month_mm", "This month"],
-  ["rain_year_mm", "This year"],
+  ["rain_24h_mm", "Last 24h"],
+  ["rain_week_mm", "Weekly"],
+  ["rain_month_mm", "Monthly"],
+  ["rain_year_mm", "Yearly"],
 ]
 const rainKeys = [
   ...rainfall.map(([metric]) => sensorKey(rain, metric)),
   sensorKey(rain, "rain_total_mm"),
 ]
 
-function Rainfall({ observation, timezone }: { observation: Observation; timezone: string }) {
-  const [open, setOpen] = useState(false)
-  const keys = rainKeys.filter((key) => observation.sensors?.some((sensor) => sensor.key === key))
-  return (
-    <section
-      aria-labelledby="rainfall-heading"
-      className="rounded-2xl border border-border/70 bg-card p-4 dark:bg-[#151820]"
-    >
-      <div className="flex items-center gap-2">
-        <CloudRain aria-hidden className="size-5 text-sky-600 dark:text-sky-300" />
-        <h3 id="rainfall-heading" className="font-semibold">
-          Rainfall
-        </h3>
-        <span className="ml-auto text-xs text-muted-foreground">Standalone gauge · WH40</span>
-      </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
-        {rainfall.map(([metric, label], index) => (
-          <div
-            key={metric}
-            className={index < 2 ? "rounded-xl bg-sky-500/10 p-3" : "self-center px-2"}
-          >
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd
-              className={
-                index < 2
-                  ? "mt-1 text-lg font-bold tabular-nums sm:text-xl"
-                  : "mt-1 font-semibold tabular-nums"
-              }
-            >
-              {currentValue(observation, sensorKey(rain, metric))}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {keys.length > 0 && (
-        <details
-          className="group mt-3 border-t"
-          onToggle={(event) => setOpen(event.currentTarget.open)}
-        >
-          <summary className="flex cursor-pointer list-none items-center gap-1 pt-3 text-xs font-medium text-muted-foreground">
-            <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
-            Rainfall details
-          </summary>
-          {open && (
-            <div className="mt-3">
-              <SensorDetails observation={observation} timezone={timezone} keys={keys} />
-            </div>
-          )}
-        </details>
-      )}
-    </section>
-  )
+const rainWidget: Widget = {
+  id: "rainfall",
+  title: "Rainfall",
+  icon: CloudRain,
+  color: "bg-sky-50 text-sky-800 dark:bg-[#102632] dark:text-sky-300",
+  keys: rainKeys,
+  main: rainKeys[0],
+  secondary: rainfall.slice(2).map(([metric, label]) => ({ key: sensorKey(rain, metric), label })),
 }
 
 function SensorWidget({
   widget,
   observation,
   timezone,
+  open,
+  onToggle,
 }: {
   widget: Widget
   observation: Observation
   timezone: string
+  open: boolean
+  onToggle: () => void
 }) {
-  const [open, setOpen] = useState(false)
+  const id = useId()
   const Icon = widget.icon
-  const keys = widget.keys.filter((key) =>
-    observation.sensors?.some((sensor) => sensor.key === key)
-  )
+  const isRain = widget === rainWidget
+  const value = currentValue(observation, widget.main)
+  const [number, ...unit] = value.replace(/%$/, " %").split(" ")
   return (
-    <details
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      className="group/widget min-w-0 rounded-2xl border border-border/70 bg-card open:col-span-full dark:bg-[#151820]"
-    >
-      <summary className="flex min-h-31 cursor-pointer list-none flex-col gap-2 rounded-2xl p-3 focus-visible:outline-2 focus-visible:outline-ring sm:p-4 [&::-webkit-details-marker]:hidden">
-        <div className="flex items-start justify-between gap-1">
-          <div className="min-w-0">
-            <h3 className="text-xs font-medium text-muted-foreground">{widget.title}</h3>
-            <p className="mt-0.5 text-base font-bold leading-tight tracking-tight tabular-nums sm:text-2xl">
-              {currentValue(observation, widget.main)}
-            </p>
-          </div>
-          <span
-            className={`hidden size-8 shrink-0 place-items-center rounded-xl sm:grid ${widget.color}`}
-          >
-            <Icon className="size-5" aria-hidden />
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+        className={`flex min-w-0 flex-col gap-2 rounded-2xl p-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-ring aria-expanded:ring-2 sm:p-4 ${widget.color}`}
+      >
+        <span className="flex w-full items-start gap-1.5 text-sm font-semibold leading-5">
+          <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            {widget.id === "solar" ? (
+              <>
+                Solar<span className="max-[380px]:sr-only"> radiation</span>
+              </>
+            ) : widget.id === "humidity" ? (
+              <>
+                <span className="max-sm:sr-only">Outdoor </span>Humidity
+              </>
+            ) : (
+              widget.title
+            )}
           </span>
-        </div>
-        <div className="space-y-1">
-          {widget.secondary.map((item) => (
-            <p key={item.key} className="text-xs leading-snug text-muted-foreground">
-              {item.label}{" "}
-              {item.key.endsWith("wind_direction_deg")
-                ? direction(observation, item.key)
-                : currentValue(observation, item.key)}
-            </p>
-          ))}
-        </div>
-        <span className="mt-auto flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-          <ChevronDown aria-hidden className="size-3 group-open/widget:rotate-180" /> Details
+          <ChevronDown
+            aria-hidden
+            className={`ml-auto mt-0.5 size-4 shrink-0 ${open ? "rotate-180" : ""}`}
+          />
         </span>
-      </summary>
-      {open && (
-        <div className="border-t px-3 py-4 sm:px-4">
-          <SensorDetails observation={observation} timezone={timezone} keys={keys} />
-        </div>
-      )}
-    </details>
+        <span
+          className={
+            isRain
+              ? "grid w-full items-center gap-x-4 gap-y-2 lg:grid-cols-[1fr_3fr] lg:gap-6"
+              : "flex flex-col gap-1.5"
+          }
+        >
+          <span className="flex flex-wrap items-center justify-between gap-x-2 lg:flex-col lg:items-start">
+            <span className="flex flex-wrap items-baseline gap-x-1 text-2xl font-bold leading-tight tracking-tight text-foreground tabular-nums sm:text-3xl">
+              {number}{" "}
+              {unit.length > 0 && (
+                <span className="text-sm font-semibold tracking-normal">{unit.join(" ")}</span>
+              )}
+              {isRain && (
+                <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">
+                  today
+                </span>
+              )}
+            </span>
+            {isRain && (
+              <span className="text-xs leading-5">
+                Rain rate{" "}
+                <span className="font-medium tabular-nums text-foreground">
+                  {currentValue(observation, rainKeys[1])}
+                </span>
+              </span>
+            )}
+          </span>
+          <span
+            className={
+              isRain
+                ? "grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3 sm:gap-x-6 lg:gap-x-10"
+                : "flex flex-wrap gap-x-3 gap-y-1"
+            }
+          >
+            {widget.secondary.map((item) => (
+              <span
+                key={item.key}
+                className={`flex flex-wrap gap-x-1 text-xs leading-5 ${isRain ? "justify-between lg:max-w-44" : ""}`}
+              >
+                <span>{item.label}</span>{" "}
+                <span className="font-medium tabular-nums text-foreground">
+                  {item.key.endsWith("wind_direction_deg")
+                    ? direction(observation, item.key)
+                    : currentValue(observation, item.key)}
+                </span>
+              </span>
+            ))}
+          </span>
+        </span>
+      </button>
+      <div id={id} hidden={!open} className="col-span-full min-w-0 rounded-2xl border bg-card p-3">
+        {open && (
+          <>
+            <h3 className="mb-2 font-semibold">{widget.title} history</h3>
+            <SensorDetails observation={observation} timezone={timezone} keys={widget.keys} />
+          </>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -346,6 +306,17 @@ export function RightNow({
   timezone: string
 }) {
   const extra = additionalWidgets(observation)
+  const [selected, setSelected] = useState<string>()
+  const tile = (widget: Widget) => (
+    <SensorWidget
+      key={widget.id}
+      widget={widget}
+      observation={observation}
+      timezone={timezone}
+      open={selected === widget.id}
+      onToggle={() => setSelected(selected === widget.id ? undefined : widget.id)}
+    />
+  )
   return (
     <section aria-labelledby="right-now-heading" className="space-y-4">
       <h2 id="right-now-heading" className="text-2xl font-semibold tracking-tight">
@@ -364,18 +335,12 @@ export function RightNow({
           {observation.error}
         </p>
       )}
-      <LocationTemperatures observation={observation} timezone={timezone} />
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {primaryWidgets.map((widget) => (
-          <SensorWidget
-            key={widget.id}
-            widget={widget}
-            observation={observation}
-            timezone={timezone}
-          />
-        ))}
+      <div className="grid grid-flow-row-dense grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        {[...locations, ...primaryWidgets].map(tile)}
       </div>
-      <Rainfall observation={observation} timezone={timezone} />
+      <section aria-label="Rainfall" className="grid grid-cols-1 gap-2">
+        {tile(rainWidget)}
+      </section>
       {extra.length > 0 && (
         <details className="group rounded-2xl border bg-card dark:bg-[#111318]">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
@@ -385,15 +350,8 @@ export function RightNow({
               <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
             </span>
           </summary>
-          <div className="grid grid-cols-2 gap-2.5 px-2.5 pb-2.5 lg:grid-cols-4">
-            {extra.map((widget) => (
-              <SensorWidget
-                key={widget.id}
-                widget={widget}
-                observation={observation}
-                timezone={timezone}
-              />
-            ))}
+          <div className="grid grid-flow-row-dense grid-cols-2 gap-2.5 px-2.5 pb-2.5 lg:grid-cols-4">
+            {extra.map(tile)}
           </div>
         </details>
       )}

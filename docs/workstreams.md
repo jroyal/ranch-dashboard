@@ -124,3 +124,10 @@ Chromium showed matching daily totals on Overview and Weather at 320, 390 and 14
 Rainfall details opened without overflow. Both preview addresses required Access.
 The read service returned both additional totals. Both forecast providers recovered after startup.
 Signed-in preview review remains pending.
+
+## Station card layout, 2026-12-23
+
+The rain preview serves version `b7c426ac`. All station cards use one button layout and a shared history selection.
+Checks, 29 tests and the build passed. Chromium confirmed aligned readings at 320 and 390 pixels.
+All seven primary history panels opened below their rows at 320, 390 and 1440 pixels.
+Both preview addresses required Access for Weather, the script and the API. Production remains unchanged.
