@@ -9,12 +9,12 @@ The private preview remains available at port 5178. Browser pins stay with the o
 Keep the proxied tunnel CNAME for `dashboard.royalranch.net`.
 The Worker route `dashboard.royalranch.net/*` serves `ranch-dashboard`.
 The more specific route `dashboard.royalranch.net/api/*` has no Worker.
-Keep the production workers.dev route disabled. Enable version URLs only with the preview Access application active.
+Keep the production workers.dev route disabled. Enable version URLs only with the dashboard Access application protecting previews.
 
 Royal Ranch Dashboard protects the entire hostname for 720 hours per login.
 Its allow policy copies the group and explicit email from Royal Ranch Uploads at launch.
 Royal Ranch Dashboard Family is a separate Allow policy with three individual email addresses at precedence 2.
-It applies only to the dashboard. The original Allow policy remains at precedence 1.
+It covers the dashboard and its version previews. The original Allow policy remains at precedence 1.
 To change family access, edit the email list in Cloudflare Access under Royal Ranch Dashboard.
 To roll back this addition, remove only Royal Ranch Dashboard Family from the dashboard.
 Confirm the original policy remains and repeat the signed-out and upload checks.
@@ -105,19 +105,25 @@ Do not revert the ingestion schema or stop the Docker API for a dashboard rollba
 
 ## Protected version previews
 
-Royal Ranch Dashboard Previews protects the `preview_worker` destination for `ranch-dashboard`.
-The two Allow policies copy the dashboard policies. Update both applications when membership changes.
-The production API tunnel serves only the custom hostname.
+Royal Ranch Dashboard protects both `dashboard.royalranch.net` and the `preview_worker` destination for `ranch-dashboard`.
+Both destinations use the same Access audience and membership policies.
+Keep the Ecowitt upload exception on the production hostname only.
 
-1. Check the preview destination and both Allow policies in Cloudflare Access.
-2. Keep `workersDev: false` and `previewUrls: true` in `deploy/cloudflare.config.ts`.
-3. Use Wrangler `versions upload --preview-alias moon` with the existing Worker name and a separate preview build directory.
-4. Open the alias and version URLs in a signed-out browser.
-5. Check `/weather`, `/api/weather` and a JavaScript asset. Expect Cloudflare Access login for each request.
-6. If any request bypasses login, disable Version URLs immediately in Workers & Pages under Settings > Domains & Routes.
+1. Check both destinations in Royal Ranch Dashboard under Cloudflare Access.
+2. Check that Version URLs are enabled for the existing Worker.
+3. From `~/ranch-dashboard`, run `pnpm run preview:upload moon --dry-run`. Expect the ASSETS binding.
+4. Run `pnpm run preview:upload moon`. Expect a new version and the moon alias.
+5. Open both returned URLs in a signed-out browser.
+6. Check `/weather`, `/api/weather`, and a JavaScript asset. Expect Access login for each request.
+7. If a request bypasses login, disable Version URLs immediately in Workers & Pages under Settings > Domains & Routes.
+8. Sign in to the [moon preview](https://moon-ranch-dashboard.royal.workers.dev/weather).
+9. Compare Weather, Overview and Map with production. Expect current observations and map tiles.
+10. If a read returns 401, sign in again. If the problem continues, check both destinations and the tunnel audience.
 
-The [moon preview](https://moon-ranch-dashboard.royal.workers.dev/weather) uses sample weather from the Weather page test and calculates the moon phase locally.
-Do not promote this sample build to production. Build production from the repository.
+The upload command uses `cf workers versions create --mode preview --preview-alias moon`.
+Use a different alias for another review. The production release command builds without the preview proxy.
+Browser storage stays separate for each hostname.
 
-To roll back, disable Version URLs first. Set `previewUrls` to `false` in the deployment configuration.
-Confirm both preview addresses stop serving the application before removing preview Access protection.
+To roll back a preview, upload the previous reviewed source with the same alias.
+To stop all previews, disable Version URLs first. Set `previewUrls` to `false` in the deployment configuration.
+Confirm the preview addresses stop serving the application. Keep the production hostname and API exclusion active.

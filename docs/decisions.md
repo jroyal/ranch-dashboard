@@ -33,3 +33,9 @@
 - Keep survey files on tools. Exclude the survey files and credentials from the Worker build.
 
 See the [production runbook](production.md).
+
+## 2026-12-23 · Shared dashboard access
+
+Use one Access application for production and version previews. This keeps membership and session validation consistent.
+Use a preview proxy for production reads. This avoids cross-site cookies in the browser and requires no service credential.
+Keep production releases static and keep ingestion outside the proxy.

@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "preview:upload": "pnpm build && bash tools/deploy.sh --preview-alias",
     "deploy": "pnpm build && bash tools/deploy.sh",
     "lint": "oxlint --deny correctness src vite.config.ts",
     "format": "oxfmt src vite.config.ts package.json tsconfig.json components.json",

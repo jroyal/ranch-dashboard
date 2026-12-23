@@ -20,3 +20,11 @@ The [map](map.md) uses Leaflet on the lazy-loaded `/map` route.
 [Production](production.md) and the private preview serve metadata at `/api/map/info` and PNG tiles at `/api/map/{layer}/{z}/{x}/{y}.png`.
 GDAL reads cached survey rasters and converts the requested area to Web Mercator.
 The boundary and pins use separate vector layers. Pin exports use GeoJSON longitude and latitude order.
+
+## Cloudflare version previews
+
+The [preview build](production.md#protected-version-previews) adds `deploy/preview.mjs` to the existing Worker.
+The browser requests the same API paths on each hostname.
+The preview forwards GET requests for dashboard data, weather, map information and tiles to the production hostname.
+It sends the Access assertion as the authorization cookie for the shared application.
+The production edge checks the session again. The proxy blocks redirects and discards cookies from responses.

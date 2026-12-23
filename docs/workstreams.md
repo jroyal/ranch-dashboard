@@ -92,3 +92,10 @@ Checks, all 23 tests and the production build passed. Browser review and deploym
 
 Uploaded version `6135fd32` with sample weather. Production retained 100% of traffic on `73a4ab49`.
 Both preview addresses redirected signed-out page, asset and weather requests to Access. Signed-in review remains pending.
+
+## Live preview API, 2026-12-23
+
+The moon alias now serves version `c9d5abb9`. The dashboard and version previews share one Access application.
+Production retained version `73a4ab49`. Checks, 29 tests, the build and both deployment dry runs passed.
+All 15 signed-out checks redirected to the same Access audience. Local dashboard, weather and map reads returned HTTP 200.
+The signed-in browser comparison remains pending.
