@@ -1,9 +1,9 @@
-# Ranch map preview
+# Ranch map
 
 The tools host serves the map at [Map](http://100.126.84.77:5178/map) through the existing private preview.
 The preview accepts loopback, the home LAN and Tailscale addresses. It has no user login.
 Anyone with network access in those ranges can view the imagery. Keep port 5178 off the public internet.
-The production API has no map routes.
+The [production map](https://dashboard.royalranch.net/map) uses the same cache through the [protected read service](production.md).
 
 ## Use the map
 
@@ -28,7 +28,7 @@ The preview uses two local exports. Panning and zooming do not call USGS.
 
 Pins stay in local storage under `ranch-map-pins-v1` for the current browser and site address.
 The LAN and Tailscale addresses have separate storage. Clearing site data removes pins.
-Export important pins before changing browsers. The preview has no shared pin database or import screen.
+Export important pins before changing browsers. Neither address has a shared pin database or import screen.
 
 1. Select **Add pin**.
 2. Move the map to center the crosshair on a landmark.

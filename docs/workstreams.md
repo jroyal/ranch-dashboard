@@ -7,8 +7,11 @@
 | Weather | Iterating on Outlook | Ranch observations and selectable Open-Meteo and NWS forecasts |
 | Overview expansion | Backlog | Additional overview information |
 | Cameras | Backlog | [Stealth Cam research](game-cameras.md) · Source reviewed. Live access untested. |
-| Map | Local preview | [Aerial photos, heights, boundary and browser pins](map.md) |
+| Deployment | Live | [Cloudflare Worker, Access and API routing](production.md) · `57930e7` |
+| Map | Live | [Aerial photos, heights, boundary and browser pins](map.md) |
 | Alerts | Backlog | Alert views |
+
+## Earlier validation history
 
 Independent QA passed against the live API and simulated HTTP 503 responses.
 QA checked keyboard tabs, theme persistence, and layouts at 320, 390, and 1440 pixels.
@@ -70,3 +73,11 @@ Shared pins and additional geometry types remain future work.
 
 Map uses the full viewport with cached USDA and USGS surroundings. All 22 frontend and three map tests passed.
 Browser checks confirmed full coverage at 320, 390 and 1440 pixels. The local preview retains pin and layer controls.
+
+## Production launch, 2026-12-23
+
+The owner confirmed sign-in. Cloudflare recorded successful homepage, weather and dashboard API requests.
+Both hubs supplied five accepted observations each in five consecutive minutes. EG4 collected a new sample.
+All five map layers returned PNG images locally. Signed-out requests redirected to Access.
+The frontend checks, 22 frontend tests, three map tests, 47 backend tests and deployment dry run passed.
+See [recovery and validation](production.md).

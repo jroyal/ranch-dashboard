@@ -11,12 +11,12 @@ TanStack Router serves the overview at `/` and energy at `/energy`. The shared s
 TanStack Query shares `/api/dashboard` data between the pages. It refreshes every five minutes while active.
 See [workstreams](workstreams.md) for current status.
 
-Weather preview adds `/weather` and an overview card. Both share `/api/weather` through TanStack Query.
+Weather provides `/weather` and an overview card. Both share `/api/weather` through TanStack Query.
 The query refreshes every five minutes while active. Outlook shows ranch readings and the selected forecast provider.
 The API reports station observations, NWS, and Open-Meteo separately. Each source has its own status.
 The API runbook is `~/ranch-data/docs/specs/weather-dashboard-api.md`.
 
 The [map](map.md) uses Leaflet on the lazy-loaded `/map` route.
-The private preview serves metadata at `/api/map/info` and PNG tiles at `/api/map/{layer}/{z}/{x}/{y}.png`.
+[Production](production.md) and the private preview serve metadata at `/api/map/info` and PNG tiles at `/api/map/{layer}/{z}/{x}/{y}.png`.
 GDAL reads cached survey rasters and converts the requested area to Web Mercator.
 The boundary and pins use separate vector layers. Pin exports use GeoJSON longitude and latitude order.

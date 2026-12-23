@@ -22,3 +22,14 @@
 - Keep diagnostics and detailed history in expandable sections on Energy.
 - Keep map imagery in a private cache outside the static build. Render only requested tiles.
 - Keep pins separate from imagery. Use browser storage during preview and GeoJSON for portable copies.
+
+## Cloudflare deployment, 2026-12-23
+
+- Serve the frontend on a Worker. Keep all API requests on the existing tunnel.
+- Use separate processes for dashboard reads and weather uploads. A reader restart leaves the hubs connected.
+- Require Access on the hostname. Limit the login exception to the Ecowitt upload path.
+- Keep the existing per-hub authentication. Never put tokens in route patterns.
+- Copy the Royal Ranch Uploads allow rules at launch. The dashboard can change independently.
+- Keep survey files on tools. Exclude the survey files and credentials from the Worker build.
+
+See the [production runbook](production.md).

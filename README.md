@@ -45,23 +45,8 @@ pnpm preview
 
 ## Deployment
 
-The production build uses same-origin API requests under `/api`.
-
-Expected routing:
-
-```text
-https://ranch.example.com/        -> dashboard static assets
-https://ranch.example.com/api/*   -> FastAPI through Cloudflare Tunnel
-```
-
-The included `wrangler.jsonc` is a starting point for deploying the built Vite
-assets through Cloudflare Workers Static Assets:
-
-```bash
-pnpm deploy
-```
-
-Cloudflare routing for `/api/*` is configured outside this repository.
+Open [Royal Ranch Dashboard](https://dashboard.royalranch.net) through Cloudflare Access.
+See the [production runbook](docs/production.md) for release, API routing, validation and recovery.
 
 ## Project documentation
 
