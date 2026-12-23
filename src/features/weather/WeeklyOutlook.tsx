@@ -1,3 +1,4 @@
+import { MoonIcon } from "./MoonPhaseSection"
 import type { Forecast, ForecastPeriod } from "./types"
 import { WeatherIcon } from "./WeatherIcon"
 
@@ -135,7 +136,7 @@ export function WeeklyOutlook({ forecast, timezone }: { forecast: Forecast; time
         {days.map((day) => (
           <li
             key={day.date}
-            className="grid grid-cols-[2rem_2.25rem_2.65rem_minmax(0,1fr)] items-center gap-1 sm:grid-cols-[2.75rem_2.5rem_3rem_minmax(0,1fr)] sm:gap-2"
+            className="grid grid-cols-[2rem_3.5rem_2.65rem_minmax(0,1fr)] items-center gap-1 sm:grid-cols-[2.75rem_4.25rem_3rem_minmax(0,1fr)] sm:gap-2"
           >
             <div className="text-center font-mono leading-tight">
               <div className="text-[10px] font-semibold uppercase tracking-wide">
@@ -150,8 +151,12 @@ export function WeeklyOutlook({ forecast, timezone }: { forecast: Forecast; time
                 )}
               </div>
             </div>
-            <span title={day.summary ?? "Conditions unavailable"}>
+            <span
+              className="flex items-center gap-1"
+              title={day.summary ?? "Conditions unavailable"}
+            >
               <WeatherIcon summary={day.summary} night={day.night} className="size-8 sm:size-9" />
+              <MoonIcon date={new Date(day.start)} className="size-5 sm:size-6" />
             </span>
             <div
               className="text-xs font-semibold text-cyan-700 dark:text-cyan-300"

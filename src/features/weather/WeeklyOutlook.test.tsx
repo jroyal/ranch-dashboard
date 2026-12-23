@@ -52,6 +52,7 @@ it("uses the explicit daily Open-Meteo minimum and reports the weekly extremes",
     { ...period("2026-12-23T06:00:00Z", 25, true), temperature_min_c: 5 },
   ])
   render(<WeeklyOutlook forecast={provider} timezone="America/Chicago" />)
+  expect(screen.getAllByRole("img", { name: /^Moon phase:/ })).toHaveLength(2)
   expect(screen.getByText("Highs reaching 77°F, with a low of 41°F.")).toBeTruthy()
   expect(
     screen.getByRole("img", { name: "Low 41 degrees Fahrenheit, high 77 degrees Fahrenheit" })

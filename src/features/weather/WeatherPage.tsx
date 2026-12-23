@@ -10,7 +10,7 @@ import { useWeather } from "./useWeather"
 import { WeeklyOutlook } from "./WeeklyOutlook"
 import { WeatherIcon } from "./WeatherIcon"
 import { RightNow } from "./RightNow"
-import { MoonPhaseSection } from "./MoonPhaseSection"
+import { MoonIcon, MoonPhaseSection } from "./MoonPhaseSection"
 
 function upcomingHours(forecast: Forecast) {
   const now = Date.now()
@@ -79,7 +79,7 @@ function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: str
                     </div>
                   )}
                   <div
-                    className="w-11 shrink-0 text-center sm:w-12"
+                    className="w-15 shrink-0 text-center sm:w-16"
                     aria-label={`${dateTime(period.start, timezone)}, ${temperature(value)}, ${period.summary ?? "Unknown condition"}, rain ${amount(period.precipitation_probability_pct, "%")}`}
                   >
                     <div className="flex h-[125px] items-end justify-center">
@@ -97,14 +97,15 @@ function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: str
                     <p className="mt-1.5 text-xs font-medium">
                       {localTime(period.start, timezone, { hour: "numeric" })}
                     </p>
-                    <div className="mt-2 flex justify-center">
+                    <div className="mt-2 flex items-center justify-center gap-1">
                       <WeatherIcon
                         summary={period.summary}
                         night={
                           period.is_daytime == null ? hour < 6 || hour >= 20 : !period.is_daytime
                         }
-                        className="size-10"
+                        className="size-8 sm:size-9"
                       />
+                      <MoonIcon date={new Date(period.start)} className="size-5" />
                     </div>
                     <p className="mt-1 text-[11px] text-sky-700 dark:text-cyan-300 tabular-nums">
                       {amount(period.precipitation_probability_pct, "%")}

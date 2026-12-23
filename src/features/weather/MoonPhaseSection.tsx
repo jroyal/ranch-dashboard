@@ -19,10 +19,7 @@ export function MoonPhaseSection({ timezone }: { timezone: string }) {
     const timer = window.setInterval(() => setNow(new Date()), 60_000)
     return () => window.clearInterval(timer)
   }, [])
-  const angle = MoonPhase(now)
-  const fraction = Illumination(Body.Moon, now).phase_fraction
-  // The terminator crosses the center at half illumination.
-  const radius = 30 * Math.abs(1 - 2 * fraction)
+  const { name, percent } = phase(now)
   return (
     <section
       aria-labelledby="moon-heading"
@@ -33,19 +30,10 @@ export function MoonPhaseSection({ timezone }: { timezone: string }) {
       </h2>
       <div className="grid items-center gap-5 sm:grid-cols-2">
         <div className="flex items-center gap-4">
-          <svg aria-hidden="true" viewBox="0 0 64 64" className="size-16 shrink-0">
-            <circle cx="32" cy="32" r="31" fill="#20293b" stroke="#94a3b8" />
-            <path
-              fill="#ffe6ac"
-              transform={angle >= 180 ? "translate(64 0) scale(-1 1)" : undefined}
-              d={`M32 2 A30 30 0 0 1 32 62 A${radius} 30 0 0 ${fraction > 0.5 ? 1 : 0} 32 2Z`}
-            />
-          </svg>
+          <MoonIcon date={now} className="size-16" />
           <div>
-            <p className="text-lg font-semibold">{names[Math.round(angle / 45) % 8]}</p>
-            <p className="text-sm text-muted-foreground">
-              {Math.round(fraction * 100)}% illuminated
-            </p>
+            <p className="text-lg font-semibold">{name}</p>
+            <p className="text-sm text-muted-foreground">{percent}% illuminated</p>
           </div>
         </div>
         <dl className="space-y-2 text-sm">
@@ -71,5 +59,36 @@ export function MoonPhaseSection({ timezone }: { timezone: string }) {
         </dl>
       </div>
     </section>
+  )
+}
+
+function phase(now: Date) {
+  const angle = MoonPhase(now)
+  const fraction = Illumination(Body.Moon, now).phase_fraction
+  // The terminator crosses the center at half illumination.
+  const radius = 30 * Math.abs(1 - 2 * fraction)
+  return {
+    angle,
+    fraction,
+    radius,
+    name: names[Math.round(angle / 45) % 8],
+    percent: Math.round(fraction * 100),
+  }
+}
+
+export function MoonIcon({ date, className }: { date: Date; className: string }) {
+  if (!Number.isFinite(date.getTime())) return null
+  const { angle, fraction, radius, name, percent } = phase(date)
+  const label = `Moon phase: ${name}, ${percent}% illuminated`
+  return (
+    <svg role="img" aria-label={label} viewBox="0 0 64 64" className={className}>
+      <title>{label}</title>
+      <circle cx="32" cy="32" r="31" fill="#20293b" stroke="#94a3b8" />
+      <path
+        fill="#ffe6ac"
+        transform={angle >= 180 ? "translate(64 0) scale(-1 1)" : undefined}
+        d={`M32 2 A30 30 0 0 1 32 62 A${radius} 30 0 0 ${fraction > 0.5 ? 1 : 0} 32 2Z`}
+      />
+    </svg>
   )
 }

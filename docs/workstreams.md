@@ -99,3 +99,10 @@ The moon alias now serves version `c9d5abb9`. The dashboard and version previews
 Production retained version `73a4ab49`. Checks, 29 tests, the build and both deployment dry runs passed.
 All 15 signed-out checks redirected to the same Access audience. Local dashboard, weather and map reads returned HTTP 200.
 The signed-in browser comparison remains pending.
+
+## Forecast moon icons, 2026-12-23
+
+Hourly and weekly icons use the start time of each forecast period.
+Checks, all 29 tests and the build passed. Local Chromium checks passed for both providers at 320 and 1440 pixels.
+The moon alias serves version `aa882156`. Both preview URLs required Access for Weather, the API and the JavaScript asset.
+Production retained version `73a4ab49`. Signed-in preview review remains pending.

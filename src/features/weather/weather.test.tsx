@@ -129,6 +129,11 @@ it("marks a ranch-local date boundary and preserves missing hourly readings", as
   )
   renderWeather()
   await screen.findByRole("heading", { name: "Next 24 hours" })
+  expect(
+    screen
+      .getByRole("region", { name: "Next 24 hours" })
+      .querySelectorAll('svg[aria-label^="Moon phase:"]')
+  ).toHaveLength(2)
   expect(screen.getByLabelText("Tuesday")).toBeTruthy()
   expect(screen.getByLabelText(/Unknown condition|—, Clear/)).toBeTruthy()
 })
