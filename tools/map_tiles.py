@@ -1,4 +1,4 @@
-"""Private preview only. No survey data belongs in the web build."""
+"""Private map service. No survey data belongs in the web build."""
 import json
 import math
 import re
@@ -111,9 +111,9 @@ def handle(request, path):
             xyz = tuple(map(int, xyz))
             if in_survey(*xyz, context=layer == "context") and (layer != "context" or xyz[0] <= 17):
                 return request.reply(200, "image/png", render(layer, *xyz))
-        request.send_error(404)
+        return request.send_error(404)
     except (OSError, RuntimeError, ValueError, KeyError, IndexError):
-        request.send_error(503, "Map data unavailable")
+        return request.send_error(503, "Map data unavailable")
 
 
 if __name__ == "__main__":

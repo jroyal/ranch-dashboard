@@ -1,0 +1,15 @@
+[Unit]
+Description=Royal Ranch dashboard reads
+After=network.target
+
+[Service]
+WorkingDirectory=%h/ranch-data
+Environment=PGOPTIONS=-cdefault_transaction_read_only=on
+ExecStart=%h/ranch-data/.venv/bin/python -B %h/ranch-dashboard/tools/production_api.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

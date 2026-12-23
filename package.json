@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "deploy": "pnpm build && pnpm dlx wrangler@latest deploy",
+    "deploy": "pnpm build && bash tools/deploy.sh",
     "lint": "oxlint --deny correctness src vite.config.ts",
     "format": "oxfmt src vite.config.ts package.json tsconfig.json components.json",
     "format:check": "oxfmt --check src vite.config.ts package.json tsconfig.json components.json",
