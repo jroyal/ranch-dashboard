@@ -5,7 +5,7 @@ export default defineConfig({
     name: "ranch-dashboard",
     compatibilityDate: "2026-07-25",
     workersDev: false,
-    previewUrls: false,
+    previewUrls: true,
     assets: {
       notFoundHandling: "single-page-application",
     },

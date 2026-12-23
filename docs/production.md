@@ -9,7 +9,7 @@ The private preview remains available at port 5178. Browser pins stay with the o
 Keep the proxied tunnel CNAME for `dashboard.royalranch.net`.
 The Worker route `dashboard.royalranch.net/*` serves `ranch-dashboard`.
 The more specific route `dashboard.royalranch.net/api/*` has no Worker.
-Keep workers.dev and preview URLs disabled.
+Keep the production workers.dev route disabled. Enable version URLs only with the preview Access application active.
 
 Royal Ranch Dashboard protects the entire hostname for 720 hours per login.
 Its allow policy copies the group and explicit email from Royal Ranch Uploads at launch.
@@ -61,7 +61,7 @@ Maintain Access, tunnel settings and zone routes separately.
 4. Run `pnpm run deploy --dry-run`. Expect an assets-only build without bindings.
 5. Confirm both Access applications and the API route exclusion before publishing.
 6. Run `pnpm run deploy`.
-7. Check both routes and disabled preview URLs after each release.
+7. Check both routes and verify Access on version URLs after each release.
 
 ## Validation
 
@@ -102,3 +102,22 @@ It contains the previous tunnel, DNS, Access and route settings. Never publish i
 
 Never remove dashboard protection while the original API is routed publicly.
 Do not revert the ingestion schema or stop the Docker API for a dashboard rollback.
+
+## Protected version previews
+
+Royal Ranch Dashboard Previews protects the `preview_worker` destination for `ranch-dashboard`.
+The two Allow policies copy the dashboard policies. Update both applications when membership changes.
+The production API tunnel serves only the custom hostname.
+
+1. Check the preview destination and both Allow policies in Cloudflare Access.
+2. Keep `workersDev: false` and `previewUrls: true` in `deploy/cloudflare.config.ts`.
+3. Use Wrangler `versions upload --preview-alias moon` with the existing Worker name and a separate preview build directory.
+4. Open the alias and version URLs in a signed-out browser.
+5. Check `/weather`, `/api/weather` and a JavaScript asset. Expect Cloudflare Access login for each request.
+6. If any request bypasses login, disable Version URLs immediately in Workers & Pages under Settings > Domains & Routes.
+
+The [moon preview](https://moon-ranch-dashboard.royal.workers.dev/weather) uses sample weather from the Weather page test and calculates the moon phase locally.
+Do not promote this sample build to production. Build production from the repository.
+
+To roll back, disable Version URLs first. Set `previewUrls` to `false` in the deployment configuration.
+Confirm both preview addresses stop serving the application before removing preview Access protection.

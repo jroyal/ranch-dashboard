@@ -87,3 +87,8 @@ See [recovery and validation](production.md).
 Weather calculates the moon phase and illumination each minute with Astronomy Engine.
 The next full and new moon dates use ranch time.
 Checks, all 23 tests and the production build passed. Browser review and deployment remain pending.
+
+## Protected moon preview, 2026-12-23
+
+Uploaded version `6135fd32` with sample weather. Production retained 100% of traffic on `73a4ab49`.
+Both preview addresses redirected signed-out page, asset and weather requests to Access. Signed-in review remains pending.
