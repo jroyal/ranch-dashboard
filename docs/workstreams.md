@@ -147,3 +147,13 @@ Local Chromium checks covered both themes at 320, 390, 1366 and 1440 pixels.
 Keyboard controls, shared selections, invalid parameters, stale readings and HTTP 503 recovery passed.
 The desktop forecast fits all 24 hours. Phone charts keep watt values and units together.
 All 16 signed-out checks required Access. The signed-in preview awaits owner review.
+
+## Dashboard design release, 2026-12-23
+
+Cloudflare deployed commit `3549fac` as version `4e631785` for all production traffic.
+Checks, 34 frontend tests, three map tests and the deployment dry run passed.
+Signed-out requests to all four pages, three API paths and two version addresses required Access.
+The API exclusion stayed active. The invalid upload returned HTTP 404.
+All four local reads returned HTTP 200. Both forecast providers reported normal status.
+Each hub reported five accepted readings in each of five consecutive checks at one-minute intervals.
+Signed-in production review remains unverified.
