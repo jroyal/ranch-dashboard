@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+Added WH40 rain today to Overview and eight rainfall readings to Weather. Use the updated read service for hourly and 24-hour totals. The frontend awaits release.
+
 Hourly and weekly forecasts show the moon phase beside each weather icon. Hover over the moon for illumination and phase details. No configuration change is necessary.
 
 Version previews now use dashboard Access and live production reads. Use `pnpm run preview:upload moon` to update the preview.

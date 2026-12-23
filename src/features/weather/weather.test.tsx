@@ -187,7 +187,16 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
       ...data,
       observation: {
         ...data.observation,
+        measurements: {
+          ...data.observation.measurements,
+          rain_hour_mm: { value: 0, unit: "mm" },
+          rain_24h_mm: { value: 0.4064, unit: "mm" },
+        },
         sensors: [
+          sensor("rain:piezo", "rain_day_mm", "Piezo", "mm", 254),
+          sensor("rain:traditional", "rain_week_mm", "Weekly", "mm", 13.6906),
+          sensor("rain:traditional", "rain_month_mm", "Monthly", "mm", 15.3924),
+          sensor("rain:traditional", "rain_year_mm", "Yearly", "mm", 689.4068),
           sensor("outdoor_array", "air_temperature_c", "Air temperature", "C", 15),
           sensor("outdoor_array", "wind_speed_mps", "Wind speed", "m/s", 2),
           sensor("outdoor_array", "wind_direction_deg", "Wind direction", "degree", 120),
@@ -210,7 +219,11 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   )
   renderWeather()
   const region = await screen.findByRole("region", { name: "Right now" })
-  expect(region.textContent).toContain("1.00 in")
+  const rain = screen.getByRole("region", { name: "Rainfall" })
+  for (const value of ["1.00 in", "0.00 in", "0.02 in", "0.54 in", "0.61 in", "27.14 in"])
+    expect(rain.textContent).toContain(value)
+  expect(rain.textContent).not.toContain("10.00 in")
+  expect(screen.getByText("Event").nextElementSibling?.textContent).toBe("—")
   expect(region.textContent).toContain("0.01 in/hr")
   expect(region.textContent).toContain("59 °F")
   expect(region.textContent).toContain("Ranch station")
@@ -223,7 +236,7 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   fireEvent.click(screen.getByRole("button", { name: /Trailer.*77 °F/ }))
   expect(screen.queryByText("Barn history")).toBeNull()
   expect(screen.queryByText(/location unconfirmed/i)).toBeNull()
-  expect(screen.getByText("Last 24 hours")).toBeTruthy()
+  expect(screen.getAllByText("Last 24 hours")).toHaveLength(2)
   expect(screen.getByText("Temperature & humidity 2")).toBeTruthy()
   expect(screen.queryByText("Temperature & humidity 1")).toBeNull()
   await screen.findByRole("heading", { name: "Source-reported battery state code" })

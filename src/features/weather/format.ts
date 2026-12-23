@@ -4,11 +4,13 @@ const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1
 
 const rainFormat = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 2,
-  maximumFractionDigits: 3,
+  maximumFractionDigits: 2,
 })
 
 export function amount(value: number | null | undefined, unit: string) {
   const formatter = unit === "in" || unit === "in/hr" ? rainFormat : numberFormat
+  if (formatter === rainFormat && value != null && value > 0 && value < 0.005)
+    return `<0.01 ${unit}`
   return value == null || !Number.isFinite(value)
     ? "—"
     : `${formatter.format(value)}${unit === "%" || unit === "°" ? "" : " "}${unit}`.trim()

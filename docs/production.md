@@ -127,3 +127,15 @@ Browser storage stays separate for each hostname.
 To roll back a preview, upload the previous reviewed source with the same alias.
 To stop all previews, disable Version URLs first. Set `previewUrls` to `false` in the deployment configuration.
 Confirm the preview addresses stop serving the application. Keep the production hostname and API exclusion active.
+
+## Standalone rainfall
+
+The [rain preview](https://rain-ranch-dashboard.royal.workers.dev/weather) uses the WH40 gauge.
+Overview shows today's rain. Weather shows the rain rate and seven totals in inches.
+The current day and the last 24 hours cover different periods.
+
+1. Check the observation fields in `~/ranch-data/docs/specs/weather-dashboard-api.md`.
+2. Compare the dashboard with Rainfall in Ecowitt at the same station time.
+3. If a dash appears, check the gauge and the latest gateway receipt.
+4. If the hourly totals are missing, check the read service revision.
+5. To roll back the display, deploy the previous frontend. The additional API fields can stay active.

@@ -142,26 +142,6 @@ const primaryWidgets: Widget[] = [
     secondary: [],
   },
   {
-    id: "rain",
-    title: "Rain today",
-    icon: CloudRain,
-    color: "bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300",
-    keys: [
-      "rain_day_mm",
-      "rain_rate_mm_h",
-      "rain_event_mm",
-      "rain_week_mm",
-      "rain_month_mm",
-      "rain_year_mm",
-      "rain_total_mm",
-    ].map((metric) => sensorKey(rain, metric)),
-    main: sensorKey(rain, "rain_day_mm"),
-    secondary: [
-      { key: sensorKey(rain, "rain_rate_mm_h"), label: "Rate" },
-      { key: sensorKey(rain, "rain_event_mm"), label: "Event" },
-    ],
-  },
-  {
     id: "solar",
     title: "Solar radiation",
     icon: Sun,
@@ -192,6 +172,75 @@ function direction(observation: Observation, key: string) {
   return `${compassDirection(normalized)} · ${Math.round(normalized) % 360}°`
 }
 
+const rainfall = [
+  ["rain_day_mm", "Today"],
+  ["rain_rate_mm_h", "Rain rate"],
+  ["rain_event_mm", "Event"],
+  ["rain_hour_mm", "Hourly"],
+  ["rain_24h_mm", "Last 24 hours"],
+  ["rain_week_mm", "This week"],
+  ["rain_month_mm", "This month"],
+  ["rain_year_mm", "This year"],
+]
+const rainKeys = [
+  ...rainfall.map(([metric]) => sensorKey(rain, metric)),
+  sensorKey(rain, "rain_total_mm"),
+]
+
+function Rainfall({ observation, timezone }: { observation: Observation; timezone: string }) {
+  const [open, setOpen] = useState(false)
+  const keys = rainKeys.filter((key) => observation.sensors?.some((sensor) => sensor.key === key))
+  return (
+    <section
+      aria-labelledby="rainfall-heading"
+      className="rounded-2xl border border-border/70 bg-card p-4 dark:bg-[#151820]"
+    >
+      <div className="flex items-center gap-2">
+        <CloudRain aria-hidden className="size-5 text-sky-600 dark:text-sky-300" />
+        <h3 id="rainfall-heading" className="font-semibold">
+          Rainfall
+        </h3>
+        <span className="ml-auto text-xs text-muted-foreground">Standalone gauge · WH40</span>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+        {rainfall.map(([metric, label], index) => (
+          <div
+            key={metric}
+            className={index < 2 ? "rounded-xl bg-sky-500/10 p-3" : "self-center px-2"}
+          >
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd
+              className={
+                index < 2
+                  ? "mt-1 text-lg font-bold tabular-nums sm:text-xl"
+                  : "mt-1 font-semibold tabular-nums"
+              }
+            >
+              {currentValue(observation, sensorKey(rain, metric))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {keys.length > 0 && (
+        <details
+          className="group mt-3 border-t"
+          onToggle={(event) => setOpen(event.currentTarget.open)}
+        >
+          <summary className="flex cursor-pointer list-none items-center gap-1 pt-3 text-xs font-medium text-muted-foreground">
+            <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
+            Rainfall details
+          </summary>
+          {open && (
+            <div className="mt-3">
+              <SensorDetails observation={observation} timezone={timezone} keys={keys} />
+            </div>
+          )}
+        </details>
+      )}
+    </section>
+  )
+}
+
 function SensorWidget({
   widget,
   observation,
@@ -215,11 +264,13 @@ function SensorWidget({
         <div className="flex items-start justify-between gap-1">
           <div className="min-w-0">
             <h3 className="text-xs font-medium text-muted-foreground">{widget.title}</h3>
-            <p className="mt-0.5 text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl">
+            <p className="mt-0.5 text-base font-bold leading-tight tracking-tight tabular-nums sm:text-2xl">
               {currentValue(observation, widget.main)}
             </p>
           </div>
-          <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${widget.color}`}>
+          <span
+            className={`hidden size-8 shrink-0 place-items-center rounded-xl sm:grid ${widget.color}`}
+          >
             <Icon className="size-5" aria-hidden />
           </span>
         </div>
@@ -248,6 +299,7 @@ function SensorWidget({
 
 function additionalWidgets(observation: Observation): Widget[] {
   const handled = new Set([
+    ...rainKeys,
     ...locations.flatMap((location) => location.keys),
     ...primaryWidgets.flatMap((widget) => widget.keys),
   ])
@@ -313,7 +365,7 @@ export function RightNow({
         </p>
       )}
       <LocationTemperatures observation={observation} timezone={timezone} />
-      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {primaryWidgets.map((widget) => (
           <SensorWidget
             key={widget.id}
@@ -323,6 +375,7 @@ export function RightNow({
           />
         ))}
       </div>
+      <Rainfall observation={observation} timezone={timezone} />
       {extra.length > 0 && (
         <details className="group rounded-2xl border bg-card dark:bg-[#111318]">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, CloudSun, Droplets, Wind } from "lucide-react"
+import { ArrowRight, CloudRain, CloudSun, Droplets, Wind } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card"
 import { useWeather } from "./useWeather"
@@ -24,10 +24,11 @@ export function WeatherOverview() {
         </CardHeader>
         <CardContent className="space-y-3">
           {observation && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {[
                 { label: "Temperature", key: "air_temperature_c", icon: CloudSun },
                 { label: "Humidity", key: "relative_humidity_pct", icon: Droplets },
+                { label: "Rain today", key: "rain_day_mm", icon: CloudRain },
                 { label: "Wind", key: "wind_speed_mps", icon: Wind },
               ].map(({ label, key, icon: Icon }) => (
                 <div key={key} className="rounded-lg border p-3">

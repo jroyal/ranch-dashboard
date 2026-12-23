@@ -115,3 +115,12 @@ The routes stayed unchanged. Signed-out production and preview requests required
 All four local API reads succeeded. The invalid upload returned HTTP 404.
 Both hubs supplied one accepted reading per minute during the previous five complete minutes.
 Signed-in production review remains pending.
+
+## Standalone rain gauge, 2026-12-23
+
+The rain preview uses version `d3580662`. Production retains the previous frontend.
+Checks, 29 frontend tests, 52 backend tests and the build passed.
+Chromium showed matching daily totals on Overview and Weather at 320, 390 and 1440 pixels.
+Rainfall details opened without overflow. Both preview addresses required Access.
+The read service returned both additional totals. Both forecast providers recovered after startup.
+Signed-in preview review remains pending.
