@@ -106,3 +106,12 @@ Hourly and weekly icons use the start time of each forecast period.
 Checks, all 29 tests and the build passed. Local Chromium checks passed for both providers at 320 and 1440 pixels.
 The moon alias serves version `aa882156`. Both preview URLs required Access for Weather, the API and the JavaScript asset.
 Production retained version `73a4ab49`. Signed-in preview review remains pending.
+
+## Weather release, 2026-12-23
+
+Cloudflare serves commit `e4dbffc` as version `fb99e882` for all production traffic.
+Checks, 29 frontend tests, three map tests and the deployment dry run passed.
+The routes stayed unchanged. Signed-out production and preview requests required Access.
+All four local API reads succeeded. The invalid upload returned HTTP 404.
+Both hubs supplied one accepted reading per minute during the previous five complete minutes.
+Signed-in production review remains pending.
