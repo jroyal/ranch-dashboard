@@ -47,6 +47,7 @@ const mapRoute = createRoute({
     opacity?: number
     boundary?: boolean
     pins?: boolean
+    wind?: boolean
   } => ({
     photo: params.photo === "aerial" ? "aerial" : undefined,
     relief: params.relief === "ground" || params.relief === "surface" ? params.relief : undefined,
@@ -55,6 +56,7 @@ const mapRoute = createRoute({
         ? Math.min(100, Math.max(0, Math.round(params.opacity)))
         : undefined,
     boundary: params.boundary === true || undefined,
+    wind: params.wind === true || undefined,
     pins: params.pins === false ? false : undefined,
   }),
   component: lazyRouteComponent(() => import("./features/map/MapPage")),

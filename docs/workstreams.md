@@ -157,3 +157,11 @@ The API exclusion stayed active. The invalid upload returned HTTP 404.
 All four local reads returned HTTP 200. Both forecast providers reported normal status.
 Each hub reported five accepted readings in each of five consecutive checks at one-minute intervals.
 Signed-in production review remains unverified.
+
+## Wind layer, 2026-12-23
+
+The protected wind preview serves version `61116899`. Production remains unchanged.
+Checks, 41 frontend tests, three map tests and the build passed.
+Local Chromium checks covered 320, 390 and 1366 pixels, motion, zoom, pan, pause and reduced motion.
+Signed-out requests for Map, weather, map information and JavaScript required Access on both preview addresses.
+Signed-in preview review remains pending.

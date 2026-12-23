@@ -1,3 +1,4 @@
+import { compassDirection } from "./wind"
 import { activePoint, isolatedPoint, squarePoint } from "@/components/chart-points"
 import { ArrowDown } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
@@ -6,29 +7,6 @@ import { amount, dateTime, localTime, displayUnit, displayValue } from "./format
 import type { Observation, StationSensor } from "./types"
 
 const config = { value: { label: "Measurement", color: "var(--chart-1)" } }
-const directions = [
-  "N",
-  "NNE",
-  "NE",
-  "ENE",
-  "E",
-  "ESE",
-  "SE",
-  "SSE",
-  "S",
-  "SSW",
-  "SW",
-  "WSW",
-  "W",
-  "WNW",
-  "NW",
-  "NNW",
-]
-
-export function compassDirection(degrees: number) {
-  return directions[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16]
-}
-
 export function WindCompass({ direction }: { direction: number | null }) {
   const valid = direction != null && Number.isFinite(direction)
   return (

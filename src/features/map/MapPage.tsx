@@ -1,9 +1,10 @@
+import { WindLayer } from "./WindLayer"
 import { getRouteApi } from "@tanstack/react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import "./map.css"
-import { Crosshair, Layers, MapPin, Download, X, Minus, Plus } from "lucide-react"
+import { Crosshair, Wind, Layers, MapPin, Download, X, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { exportPins, kinds, readPins, storageKey, type Pin, type Kind } from "./pins"
 
@@ -117,6 +118,7 @@ export default function MapPage() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const {
+    wind = false,
     photo = "drone",
     relief = "off",
     opacity = 65,
@@ -251,6 +253,18 @@ export default function MapPage() {
         <h1 className="sr-only">Map</h1>
         <div className="flex gap-2 [&_button]:h-11 [&_button]:shadow-md">
           <Button
+            aria-label="Wind"
+            title="Ranch wind"
+            aria-pressed={wind}
+            disabled={!scene || placing || !!editing}
+            variant="secondary"
+            className="aria-pressed:bg-sky-700 aria-pressed:text-white"
+            onClick={() => filters({ wind: !wind || undefined })}
+          >
+            <Wind aria-hidden />
+            <span className="hidden min-[380px]:inline">Wind</span>
+          </Button>
+          <Button
             variant="secondary"
             aria-expanded={layers}
             disabled={!scene || placing || !!editing}
@@ -283,6 +297,7 @@ export default function MapPage() {
             {relief !== "off" && (
               <Tiles {...scene} layer={relief} opacity={opacity / 100} onFailure={tileError} />
             )}
+            {wind && <WindLayer map={scene.map} suspended={placing || !!panel || tileFailed} />}
             {showPins && pins && !placing && (
               <Pins map={scene.map} pins={pins} onSelect={selectPin} />
             )}

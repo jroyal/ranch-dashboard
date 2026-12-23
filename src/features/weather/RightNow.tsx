@@ -1,3 +1,4 @@
+import { compassDirection } from "./wind"
 import { Reading } from "@/components/dashboard"
 import { StationTime } from "./StationTime"
 import { withDewPoint } from "./dewPoint"
@@ -16,7 +17,7 @@ import {
   Wind,
 } from "lucide-react"
 import { sensorValue, measurement } from "./format"
-import { SensorDetails, compassDirection } from "./SensorDetails"
+import { SensorDetails } from "./SensorDetails"
 import type { Observation } from "./types"
 
 const outdoor = "outdoor_array"

@@ -36,3 +36,10 @@ The [design principles](design-principles.md) apply across the dashboard.
 `src/components/chart-points.tsx` supplies square chart markers for isolated samples and selected points.
 The router validates Weather `source`, Energy `tab` and map display options.
 Missing or invalid selections use the default view. The browser can retain the last forecast choice.
+
+## Wind overlay
+
+Map mounts the shared weather query only when the wind layer is enabled.
+The layer uses the current station speed and bearing. It ignores forecasts and gusts.
+The Leaflet canvas sits above imagery and below boundaries and pins. Map gestures pass through it.
+The browser cancels the animation and removes map listeners when the layer stops.

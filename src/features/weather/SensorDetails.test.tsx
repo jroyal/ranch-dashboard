@@ -1,6 +1,7 @@
+import { compassDirection } from "./wind"
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
-import { compassDirection, SensorDetails, WindCompass } from "./SensorDetails"
+import { SensorDetails, WindCompass } from "./SensorDetails"
 import type { Observation, StationSensor } from "./types"
 
 afterEach(cleanup)

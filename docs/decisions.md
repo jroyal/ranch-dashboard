@@ -47,3 +47,8 @@ Use the [WMO formula documented by Vaisala](https://docs.vaisala.com/r/M212417EN
 Pair history samples by timestamp. Leave gaps when either input is missing.
 Show dates for prior readings and keep the complete timestamp available on hover.
 Keep the map elevation scale because its colors correspond to elevation.
+
+## Wind direction
+
+Use a single measured wind vector across the ranch. Keep Wind off by default and store the selection in the URL.
+Limit particle density and frame rate. Suspend animation for stale or missing readings and honor reduced motion.

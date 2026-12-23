@@ -107,3 +107,18 @@ Preserve the NAS originals, local cache and browser pin data.
 The preview URL retains the photo, elevation overlay, opacity, boundary and pin visibility.
 It excludes pin names, coordinates, zoom and map position. Pins stay in the browser for that hostname.
 Select **Show more** to see pins after the first five.
+
+## Wind preview
+
+1. Open [Map with wind](https://wind-ranch-dashboard.royal.workers.dev/map?wind=true).
+2. Select **Wind** beside **Layers** to turn the overlay off or on.
+3. Select **Pause wind animation** to keep the reading without motion.
+4. Select **Play wind animation** to resume motion.
+
+The label gives the speed in mph and the direction from which the wind blows.
+The arrow and streaks point downwind. A wind from the north moves toward the bottom of the map.
+One ranch station supplies the entire map. The animation cannot show local effects from trees or terrain.
+The speed of the streaks indicates relative wind strength. Do not use the animation to measure travel time.
+The layer starts off unless the link includes `wind=true`. Reduced motion starts the layer paused.
+Map panels, pin placement and tile errors suspend the layer.
+If the reading is stale or unavailable, check the wind card on Weather. Calm conditions show no motion.

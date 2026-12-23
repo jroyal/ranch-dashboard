@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+Added an optional wind layer to Map. Select Wind to see the station reading and downwind motion. No configuration change is necessary.
+
 Simplified Overview, Energy, Weather and Map. Shared cards and inline update times make current readings easier to compare.
 Weather calculates dew point from outdoor readings. Links retain forecast, energy history and map selections.
 Released the reviewed design to production. No operator action is necessary.
