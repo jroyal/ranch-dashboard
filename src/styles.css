@@ -174,3 +174,18 @@
     transition: none;
   }
 }
+
+@layer components {
+  .station-card {
+    @apply min-w-0 rounded-2xl bg-muted/65 p-3 sm:p-4 dark:bg-card;
+  }
+  .section-title {
+    @apply text-xl font-semibold tracking-tight sm:text-2xl;
+  }
+  .tile-label {
+    @apply flex items-center gap-1.5 text-sm font-semibold leading-5;
+  }
+  .reading {
+    @apply text-2xl font-bold leading-tight tracking-tight tabular-nums sm:text-3xl;
+  }
+}

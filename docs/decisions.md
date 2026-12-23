@@ -39,3 +39,11 @@ See the [production runbook](production.md).
 Use one Access application for production and version previews. This keeps membership and session validation consistent.
 Use a preview proxy for production reads. This avoids cross-site cookies in the browser and requires no service credential.
 Keep production releases static and keep ingestion outside the proxy.
+
+## Current readings and shared views
+
+Keep outdoor humidity with outdoor temperature. Show calculated dew point in the remaining card.
+Use the [WMO formula documented by Vaisala](https://docs.vaisala.com/r/M212417EN-N/en-US/GUID-EBE2B115-3C98-4C8C-9F2D-A2FF1EFECFCC).
+Pair history samples by timestamp. Leave gaps when either input is missing.
+Show dates for prior readings and keep the complete timestamp available on hover.
+Keep the map elevation scale because its colors correspond to elevation.

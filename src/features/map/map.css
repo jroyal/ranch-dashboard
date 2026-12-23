@@ -1,7 +1,5 @@
 .ranch-map.leaflet-container {
   background-color: #18251f;
-  background-image: radial-gradient(circle, #ffffff20 1px, transparent 1px);
-  background-size: 24px 24px;
   font-family: inherit;
 }
 .map-pin span {

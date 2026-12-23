@@ -28,3 +28,11 @@ The browser requests the same API paths on each hostname.
 The preview forwards GET requests for dashboard data, weather, map information and tiles to the production hostname.
 It sends the Access assertion as the authorization cookie for the shared application.
 The production edge checks the session again. The proxy blocks redirects and discards cookies from responses.
+
+## Shared presentation
+
+The [design principles](design-principles.md) apply across the dashboard.
+`src/components/dashboard.tsx` supplies page headings, refresh controls, timestamps, readings and overview sections.
+`src/components/chart-points.tsx` supplies square chart markers for isolated samples and selected points.
+The router validates Weather `source`, Energy `tab` and map display options.
+Missing or invalid selections use the default view. The browser can retain the last forecast choice.

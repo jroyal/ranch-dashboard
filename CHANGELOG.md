@@ -2,6 +2,10 @@
 
 ## 2026-12-23
 
+Simplified Overview, Energy, Weather and Map. Shared cards and inline update times make current readings easier to compare.
+Weather calculates dew point from outdoor readings. Links retain forecast, energy history and map selections.
+Review the protected preview before the next frontend release. No API changes are necessary.
+
 Weather now shows moon phases only in This week. The hourly strip has more room for forecasts. No configuration change is necessary.
 
 Unified station card icons, type and history controls. Tap any card to open its history. Rainfall keeps all eight readings in a smaller layout. No configuration change is necessary.

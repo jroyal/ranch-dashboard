@@ -1,9 +1,10 @@
+import { preference, savePreference } from "@/lib/preferences"
+import { getRouteApi } from "@tanstack/react-router"
+import { PageHeader, Refresh } from "@/components/dashboard"
 import { useState } from "react"
-import { RefreshCcw } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { amount, dateTime, localTime, temperature, weatherStatusLine } from "./format"
+import { amount, dateTime, localTime, temperature } from "./format"
 import type { Forecast, WeatherData } from "./types"
 import { useWeather } from "./useWeather"
 
@@ -35,16 +36,15 @@ function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: str
   return (
     <section aria-labelledby="hourly-heading" className="min-w-0 space-y-3">
       <div>
-        <h2 id="hourly-heading" className="text-2xl font-semibold tracking-tight">
+        <h3 id="hourly-heading" className="text-lg font-semibold tracking-tight">
           Next 24 hours
-        </h2>
-        <p className="text-sm text-muted-foreground">Hourly temperature · °F</p>
+        </h3>
       </div>
       {periods.length ? (
         <div
           tabIndex={0}
           aria-label="Hourly forecast, scroll for more"
-          className="overflow-x-auto rounded-lg pb-3 focus-visible:outline-2 focus-visible:outline-ring"
+          className="@container overflow-x-auto pb-1 focus-visible:outline-2 focus-visible:outline-ring"
         >
           <div className="flex w-max items-end gap-1 pr-3">
             {periods.map((period, index) => {
@@ -71,14 +71,14 @@ function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: str
                       className="relative self-stretch w-8 shrink-0"
                       aria-label={localTime(period.start, timezone, { weekday: "long" })}
                     >
-                      <div className="absolute inset-y-1 left-1/2 w-px bg-fuchsia-500/70" />
-                      <span className="absolute top-[128px] left-1/2 -translate-x-1/2 rounded border border-fuchsia-400 bg-background px-1 text-[10px] text-fuchsia-700 dark:text-fuchsia-300">
+                      <div className="absolute inset-y-1 left-1/2 w-px bg-border" />
+                      <span className="absolute top-[128px] left-1/2 -translate-x-1/2 bg-background px-1 text-xs text-muted-foreground">
                         {localTime(period.start, timezone, { weekday: "short" })}
                       </span>
                     </div>
                   )}
                   <div
-                    className="w-11 shrink-0 text-center sm:w-12"
+                    className="w-11 shrink-0 text-center @[1000px]:w-[calc((100cqw-9rem)/24)]"
                     aria-label={`${dateTime(period.start, timezone)}, ${temperature(value)}, ${period.summary ?? "Unknown condition"}, rain ${amount(period.precipitation_probability_pct, "%")}`}
                   >
                     <div className="flex h-[125px] items-end justify-center">
@@ -86,7 +86,7 @@ function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: str
                         <div className="text-xs text-muted-foreground">—</div>
                       ) : (
                         <div
-                          className="w-full rounded-t-[10px] pt-1.5 text-[15px] leading-none font-semibold text-zinc-900 tabular-nums"
+                          className="w-full pt-1.5 text-[15px] leading-none font-semibold text-zinc-900 tabular-nums"
                           style={{ height: `${height}%`, backgroundColor: color }}
                         >
                           {Math.round((value * 9) / 5 + 32)}°
@@ -102,7 +102,7 @@ function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: str
                         night={
                           period.is_daytime == null ? hour < 6 || hour >= 20 : !period.is_daytime
                         }
-                        className="size-10"
+                        className="size-9"
                       />
                     </div>
                     <p className="mt-1 text-[11px] text-sky-700 dark:text-cyan-300 tabular-nums">
@@ -121,105 +121,122 @@ function HourlyStrip({ forecast, timezone }: { forecast: Forecast; timezone: str
   )
 }
 
-function Outlook({ data }: { data: WeatherData }) {
-  const [source, setSource] = useState<keyof WeatherData["forecasts"]>(() => {
-    const saved = localStorage.getItem("ranch-weather-source")
-    if (saved === "nws" || saved === "open_meteo") return saved
-    return data.forecasts.open_meteo.status === "unavailable" &&
-      data.forecasts.nws.status !== "unavailable"
-      ? "nws"
-      : "open_meteo"
-  })
+type Source = keyof WeatherData["forecasts"]
+interface Options {
+  source?: Source
+  onSource?: (next: Source) => void
+}
+
+function Outlook({ data, source: requested, onSource }: { data: WeatherData } & Options) {
+  const [saved, setSaved] = useState(() => preference("ranch-weather-source"))
+  const source =
+    requested ??
+    (saved === "nws" || saved === "open_meteo"
+      ? saved
+      : data.forecasts.open_meteo.status === "unavailable" &&
+          data.forecasts.nws.status !== "unavailable"
+        ? "nws"
+        : "open_meteo")
   const forecast = data.forecasts[source]
-  function selectSource(next: keyof WeatherData["forecasts"]) {
-    setSource(next)
-    localStorage.setItem("ranch-weather-source", next)
-  }
   return (
     <div className="space-y-6">
       <RightNow observation={data.observation} timezone={data.timezone} />
-      <section
-        aria-label="Forecast"
-        className="-mx-4 min-w-0 space-y-8 bg-card px-5 py-5 sm:mx-0 sm:rounded-2xl sm:border sm:px-6 dark:bg-black"
-      >
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold tracking-tight">{forecast.source} forecast</h2>
-          <div role="group" aria-label="Forecast source" className="flex flex-wrap gap-2">
+      <section aria-label="Forecast" className="min-w-0 space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="section-title">Forecast</h2>
+          <div
+            role="group"
+            aria-label="Forecast source"
+            className="grid grid-cols-2 rounded-xl bg-muted p-1"
+          >
             {(["open_meteo", "nws"] as const).map((key) => (
-              <Button
+              <button
+                type="button"
                 key={key}
                 aria-pressed={source === key}
-                variant="outline"
-                className={
-                  source === key
-                    ? "rounded-full border-amber-500 bg-amber-100 text-amber-950 dark:border-amber-300 dark:bg-amber-300/10 dark:text-amber-200"
-                    : "rounded-full"
+                title={
+                  data.forecasts[key].fetched_at
+                    ? "Updated " + dateTime(data.forecasts[key].fetched_at, data.timezone)
+                    : undefined
                 }
-                onClick={() => selectSource(key)}
+                className="min-h-9 min-w-16 cursor-pointer rounded-lg px-1.5 text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground focus-visible:outline-2 sm:min-w-24"
+                onClick={() => {
+                  setSaved(key)
+                  savePreference("ranch-weather-source", key)
+                  onSource?.(key)
+                }}
               >
                 {data.forecasts[key].source}
-              </Button>
+              </button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {weatherStatusLine(
-              forecast.status,
-              forecast.fetched_at,
-              data.timezone,
-              "Forecast fetched"
-            )}
+        </header>
+        {forecast.status !== "ok" && (
+          <p role="status" className="text-sm text-amber-800 dark:text-amber-300">
+            {forecast.status === "stale" ? "Forecast out of date. " : ""}
+            {forecast.error ??
+              (forecast.status === "stale"
+                ? "Showing the last forecast."
+                : "Forecast unavailable.")}
           </p>
-          {forecast.error && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {forecast.error}
-            </p>
-          )}
-        </div>
-        <HourlyStrip forecast={forecast} timezone={data.timezone} />
+        )}
+        {forecast.hourly.length > 0 && <HourlyStrip forecast={forecast} timezone={data.timezone} />}
         <WeeklyOutlook forecast={forecast} timezone={data.timezone} />
-        <div className="flex justify-center">
-          <a
-            className="rounded-full border border-amber-500 px-4 py-2 text-sm text-amber-800 dark:border-amber-200 dark:text-amber-200"
-            href={forecast.attribution_url}
-          >
-            Source: {forecast.source}
-          </a>
-        </div>
+        <a
+          className="inline-block text-xs text-muted-foreground underline underline-offset-4"
+          href={forecast.attribution_url}
+        >
+          {forecast.source}
+        </a>
       </section>
     </div>
   )
 }
 
-export default function WeatherPage() {
+export function WeatherContent(props: Options) {
   const query = useWeather()
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="pl-14 md:pl-0 text-3xl font-semibold tracking-tight">Weather</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Ranch observations and independent forecasts.
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching}>
-          <RefreshCcw className={query.isFetching ? "motion-safe:animate-spin" : ""} aria-hidden />
-          {query.isFetching ? "Refreshing" : "Refresh"}
-        </Button>
-      </header>
+      <PageHeader title="Weather">
+        <Refresh
+          label="Refresh weather"
+          busy={query.isFetching}
+          action={() => void query.refetch()}
+        />
+      </PageHeader>
       {query.isError && (
-        <p role="alert" className="rounded-lg border border-destructive/30 p-4 text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {query.data
             ? "Weather refresh failed. Showing the last available data."
             : "Weather data could not be loaded. Try refreshing."}
         </p>
       )}
       {query.isPending && (
-        <div role="status">
-          <p className="sr-only">Loading weather data</p>
-          <Skeleton className="h-64 w-full" />
+        <div role="status" className="space-y-3">
+          <span className="sr-only">Loading weather data</span>
+          <Skeleton className="h-8 w-32" />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} className="h-28 rounded-2xl sm:h-32" />
+            ))}
+          </div>
+          <Skeleton className="h-40 rounded-2xl lg:h-28" />
+          <Skeleton className="h-60 rounded-2xl" />
         </div>
       )}
-      {query.data && <Outlook data={query.data} />}
+      {query.data && <Outlook data={query.data} {...props} />}
     </div>
+  )
+}
+
+const weatherRoute = getRouteApi("/weather")
+export default function WeatherPage() {
+  const { source } = weatherRoute.useSearch()
+  const navigate = weatherRoute.useNavigate()
+  return (
+    <WeatherContent
+      source={source}
+      onSource={(next) => void navigate({ search: { source: next }, resetScroll: false })}
+    />
   )
 }

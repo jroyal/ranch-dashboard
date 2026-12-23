@@ -137,3 +137,13 @@ Both preview addresses required Access for Weather, the script and the API. Prod
 The rain preview serves version `a994ceca`. Only the weekly forecast shows moon phases.
 Checks, all 29 tests and the build passed. Both preview addresses required Access for Weather, the API and the script.
 Production remains unchanged.
+
+## Dashboard design review, 2026-12-23
+
+The [protected preview](https://rain-ranch-dashboard.royal.workers.dev/weather) serves version `c4adb061`.
+The [design principles](design-principles.md) cover all four views. Production remains unchanged.
+Checks, 34 frontend tests, three map tests and the build passed.
+Local Chromium checks covered both themes at 320, 390, 1366 and 1440 pixels.
+Keyboard controls, shared selections, invalid parameters, stale readings and HTTP 503 recovery passed.
+The desktop forecast fits all 24 hours. Phone charts keep watt values and units together.
+All 16 signed-out checks required Access. The signed-in preview awaits owner review.

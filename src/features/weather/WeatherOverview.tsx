@@ -1,67 +1,51 @@
-import { Link } from "@tanstack/react-router"
-import { ArrowRight, CloudRain, CloudSun, Droplets, Wind } from "lucide-react"
-import { buttonVariants } from "@/components/ui/button"
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card"
+import { CloudRain, Droplets, Thermometer, Wind } from "lucide-react"
+import { Metric, OverviewSection } from "@/components/dashboard"
+import { Button } from "@/components/ui/button"
 import { useWeather } from "./useWeather"
-import { measurement, stationStatusLine } from "./format"
+import { measurement } from "./format"
+import { StationTime } from "./StationTime"
 
+const metrics = [
+  ["Temperature", "air_temperature_c", Thermometer, "text-orange-600 dark:text-orange-300"],
+  ["Humidity", "relative_humidity_pct", Droplets, "text-cyan-700 dark:text-cyan-300"],
+  ["Wind", "wind_speed_mps", Wind, "text-indigo-600 dark:text-indigo-300"],
+  ["Rain today", "rain_day_mm", CloudRain, "text-sky-600 dark:text-sky-300"],
+] as const
 export function WeatherOverview() {
   const query = useWeather()
   const observation = query.data?.observation
   return (
-    <section aria-labelledby="weather-overview-heading" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="weather-overview-heading" className="text-xl font-semibold">
-          Weather
-        </h2>
-        <Link to="/weather" className={buttonVariants({ variant: "outline", size: "lg" })}>
-          Weather dashboard <ArrowRight aria-hidden />
-        </Link>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Ecowitt ranch station</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {observation && (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {[
-                { label: "Temperature", key: "air_temperature_c", icon: CloudSun },
-                { label: "Humidity", key: "relative_humidity_pct", icon: Droplets },
-                { label: "Rain today", key: "rain_day_mm", icon: CloudRain },
-                { label: "Wind", key: "wind_speed_mps", icon: Wind },
-              ].map(({ label, key, icon: Icon }) => (
-                <div key={key} className="rounded-lg border p-3">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Icon aria-hidden className="size-4" />
-                    {label}
-                  </div>
-                  <p className="mt-1 text-xl font-semibold tabular-nums">
-                    {measurement(observation, key)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-          {query.isPending && (
-            <p role="status" className="text-sm text-muted-foreground">
-              Loading weather data…
-            </p>
-          )}
-          {query.isError && (
-            <p role="alert" className="text-sm text-muted-foreground">
-              {observation
-                ? "Weather refresh failed. Showing last available data."
-                : "Weather data unavailable."}
-            </p>
-          )}
-          {observation && query.data && (
-            <p className="text-xs text-muted-foreground">
-              {stationStatusLine(observation, query.data.timezone)}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    </section>
+    <OverviewSection
+      to="/weather"
+      title="Weather"
+      status={
+        query.data && (
+          <StationTime observation={query.data.observation} timezone={query.data.timezone} />
+        )
+      }
+    >
+      {query.isError && (
+        <div role="alert" className="flex items-center justify-between gap-2 text-sm">
+          {observation ? "Weather refresh failed." : "Weather readings unavailable."}
+          <Button variant="outline" onClick={() => void query.refetch()}>
+            Retry
+          </Button>
+        </div>
+      )}
+      {(observation || query.isPending) && (
+        <div aria-busy={query.isPending} className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+          {metrics.map(([label, key, icon, color]) => (
+            <Metric
+              key={key}
+              label={label}
+              value={observation ? measurement(observation, key) : "—"}
+              icon={icon}
+              color={color}
+              pending={query.isPending}
+            />
+          ))}
+        </div>
+      )}
+    </OverviewSection>
   )
 }

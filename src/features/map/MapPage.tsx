@@ -1,3 +1,4 @@
+import { getRouteApi } from "@tanstack/react-router"
 import { useCallback, useEffect, useRef, useState } from "react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
@@ -10,7 +11,7 @@ type MapInfo = { bounds: L.LatLngBoundsLiteral; boundary: GeoJSON.Polygon }
 type Photo = "drone" | "aerial"
 type Terrain = "ground" | "surface" | "off"
 const pinColors = { Feeder: "#166534", Blind: "#9a3412", Well: "#0369a1", Other: "#6b21a8" }
-const photos = { drone: "Drone · Sep 2026", aerial: "USDA aerial · May 2022" }
+const photos = { drone: "Drone (Sep 2026)", aerial: "USDA aerial (May 2022)" }
 const terrain = { off: "None", ground: "Ground", surface: "Surface" }
 function fit(map: L.Map, info: MapInfo) {
   map.fitBounds(info.bounds, { padding: [12, Math.min(72, map.getSize().y / 8)], animate: false })
@@ -107,16 +108,29 @@ function MapPanel({
   )
 }
 
+const route = getRouteApi("/map")
 export default function MapPage() {
   const host = useRef<HTMLDivElement>(null)
   const [scene, setScene] = useState<{ map: L.Map; info: MapInfo }>()
   const [problem, setProblem] = useState("")
   const [retry, setRetry] = useState(0)
-  const [photo, setPhoto] = useState<Photo>("drone")
-  const [relief, setRelief] = useState<Terrain>("off")
-  const [opacity, setOpacity] = useState(65)
-  const [boundary, setBoundary] = useState(false)
-  const [showPins, setShowPins] = useState(true)
+  const search = route.useSearch()
+  const navigate = route.useNavigate()
+  const {
+    photo = "drone",
+    relief = "off",
+    opacity = 65,
+    boundary = false,
+    pins: showPins = true,
+  } = search
+  function filters(next: Partial<typeof search>) {
+    void navigate({
+      search: (previous) => ({ ...previous, ...next }),
+      replace: true,
+      resetScroll: false,
+    })
+  }
+  const [allPins, setAllPins] = useState(false)
   const [pins, setPins] = useState<Pin[] | null>(() => {
     try {
       return readPins()
@@ -209,7 +223,7 @@ export default function MapPage() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(next))
       setPins(next)
-      setShowPins(true)
+      filters({ pins: undefined })
       close()
     } catch {
       setSavingError(true)
@@ -310,7 +324,7 @@ export default function MapPage() {
             </div>
             {relief !== "off" && !placing && (
               <div className="absolute right-2 bottom-10 rounded-lg bg-black/80 px-3 py-2 text-xs text-white">
-                {terrain[relief]} elevation · ft
+                {terrain[relief]} elevation (ft)
                 <div className="my-1 h-2 w-36 rounded-full bg-[linear-gradient(to_right,#1c5287,#329d9f,#9fc17a,#f3d481,#b96c41,#f9eed9)]" />
                 <div className="flex justify-between">
                   <span>220</span>
@@ -369,68 +383,82 @@ export default function MapPage() {
             <fieldset className="space-y-2">
               <legend className="font-semibold">Aerial photo</legend>
               {Object.entries(photos).map(([key, label]) => (
-                <label key={key} className="flex min-h-9 items-center gap-2">
+                <label key={key} className="flex min-h-10 cursor-pointer items-center gap-2">
                   <input
                     type="radio"
                     name="photo"
                     checked={photo === key}
-                    onChange={() => setPhoto(key as Photo)}
+                    onChange={() => filters({ photo: key === "aerial" ? "aerial" : undefined })}
                   />
                   {label}
                 </label>
               ))}
             </fieldset>
-            <fieldset className="my-3 space-y-2 border-y py-3">
+            <fieldset className="my-3 space-y-2 py-2">
               <legend className="font-semibold">Elevation overlay</legend>
-              <div className="flex flex-wrap gap-1">
+              <div className="grid grid-cols-3 gap-1">
                 {Object.entries(terrain).map(([key, label]) => (
                   <Button
                     key={key}
+                    title={
+                      key === "surface"
+                        ? "Includes trees and buildings"
+                        : key === "ground"
+                          ? "Ground elevation only"
+                          : undefined
+                    }
                     aria-pressed={relief === key}
                     variant={relief === key ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setRelief(key as Terrain)}
+                    onClick={() =>
+                      filters({ relief: key === "ground" || key === "surface" ? key : undefined })
+                    }
                   >
                     {label}
                   </Button>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">
-                Ground shows terrain. Surface includes trees and buildings.
-              </p>
+
               {relief !== "off" && (
                 <label className="block">
-                  Opacity · {opacity}%
+                  Opacity {opacity}%
                   <input
                     className="mt-2 w-full"
                     type="range"
                     min="0"
                     max="100"
                     value={opacity}
-                    onChange={(e) => setOpacity(+e.target.value)}
+                    onChange={(e) => filters({ opacity: +e.target.value })}
                   />
                 </label>
               )}
             </fieldset>
             <label className="flex min-h-10 items-center gap-2">
-              <input type="checkbox" checked={boundary} onChange={() => setBoundary(!boundary)} />
+              <input
+                type="checkbox"
+                checked={boundary}
+                onChange={() => filters({ boundary: !boundary || undefined })}
+              />
               Approximate ranch boundary
             </label>
-            <label className="flex min-h-10 items-center gap-2">
-              <input type="checkbox" checked={showPins} onChange={() => setShowPins(!showPins)} />
-              My pins ({pins?.length ?? 0})
-            </label>
-            <p className="text-xs text-muted-foreground">
-              Pins stay in this browser at this address.
-            </p>
-            {pins?.map((pin) => (
+            {!!pins?.length && (
+              <label className="flex min-h-10 cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={showPins}
+                  onChange={() => filters({ pins: showPins ? false : undefined })}
+                />
+                Show pins
+              </label>
+            )}
+            {pins?.slice(0, allPins ? undefined : 5).map((pin) => (
               <button
                 type="button"
                 key={pin.id}
                 className="mt-1 flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-muted"
                 onClick={() => {
                   scene?.map.setView([pin.lat, pin.lng], Math.max(scene.map.getZoom(), 20))
-                  setShowPins(true)
+                  filters({ pins: undefined })
                   close()
                 }}
               >
@@ -444,6 +472,11 @@ export default function MapPage() {
                 <Crosshair className="ml-auto size-4 shrink-0" aria-hidden />
               </button>
             ))}
+            {pins && pins.length > 5 && (
+              <Button variant="ghost" className="w-full" onClick={() => setAllPins(!allPins)}>
+                {allPins ? "Show less" : "Show more"}
+              </Button>
+            )}
             {!!pins?.length && (
               <Button variant="outline" className="mt-2" onClick={download}>
                 <Download />
@@ -489,7 +522,7 @@ export default function MapPage() {
                 />
               </label>
               <p className="text-xs text-muted-foreground">
-                Saved only in this browser at this address.
+                Pins stay in this browser on this site.
               </p>
               {savingError && (
                 <p role="alert">Could not save your changes. Check browser storage.</p>
@@ -504,7 +537,7 @@ export default function MapPage() {
                         persist(pins.filter((p) => p.id !== editing.id))
                     }}
                   >
-                    Delete
+                    Delete pin
                   </Button>
                 )}
                 <Button type="submit" className="ml-auto">
@@ -516,12 +549,12 @@ export default function MapPage() {
         )}
       </div>
       <footer className="absolute inset-x-0 bottom-0 flex flex-wrap justify-between gap-x-2 bg-black/70 px-2 py-1 text-[10px] text-white sm:px-3 sm:text-xs">
-        <span>
-          {photos[photo]}
-          {boundary ? " · Approximate boundary" : ""}
-        </span>
-        <span>
-          {!pins && "Pin storage unavailable · "}USDA / USGS ·{" "}
+        <span>{photos[photo]}</span>
+        {boundary && <span>Approximate boundary</span>}
+        {!pins && <span>Pin storage unavailable</span>}
+        <span className="flex gap-2">
+          <span>USDA</span>
+          <span>USGS</span>
           <a href="https://leafletjs.com/" className="underline">
             Leaflet
           </a>

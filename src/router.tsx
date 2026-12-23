@@ -19,18 +19,44 @@ const overviewRoute = createRoute({
 const energyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/energy",
+  validateSearch: (params: Record<string, unknown>): { tab?: "history" | "quality" | "unusual" } =>
+    params.tab === "history" || params.tab === "quality" || params.tab === "unusual"
+      ? { tab: params.tab }
+      : { tab: undefined },
   component: lazyRouteComponent(() => import("./App")),
 })
 
 const weatherRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/weather",
+  validateSearch: (params: Record<string, unknown>): { source?: "nws" | "open_meteo" } =>
+    params.source === "nws" || params.source === "open_meteo"
+      ? { source: params.source }
+      : { source: undefined },
   component: lazyRouteComponent(() => import("./features/weather/WeatherPage")),
 })
 
 const mapRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/map",
+  validateSearch: (
+    params: Record<string, unknown>
+  ): {
+    photo?: "aerial"
+    relief?: "ground" | "surface"
+    opacity?: number
+    boundary?: boolean
+    pins?: boolean
+  } => ({
+    photo: params.photo === "aerial" ? "aerial" : undefined,
+    relief: params.relief === "ground" || params.relief === "surface" ? params.relief : undefined,
+    opacity:
+      typeof params.opacity === "number"
+        ? Math.min(100, Math.max(0, Math.round(params.opacity)))
+        : undefined,
+    boundary: params.boundary === true || undefined,
+    pins: params.pins === false ? false : undefined,
+  }),
   component: lazyRouteComponent(() => import("./features/map/MapPage")),
 })
 

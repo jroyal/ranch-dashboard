@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import WeatherPage from "./WeatherPage"
+import { WeatherContent as WeatherPage } from "./WeatherPage"
 import type { Forecast, WeatherData } from "./types"
 
 const period = {
@@ -71,11 +71,11 @@ it("renders the station and both independent hourly and daily outlooks", async (
   renderWeather()
   await screen.findByRole("button", { name: /Outdoor.*60.8 °F/ })
   expect(screen.queryByText("Available")).toBeNull()
-  expect(screen.getByText(/^Forecast fetched/)).toBeTruthy()
+  expect(screen.getByRole("heading", { name: "Forecast" })).toBeTruthy()
   expect(screen.getByRole("button", { name: /Rainfall.*0.00 in/ })).toBeTruthy()
-  expect(screen.getByRole("link", { name: "Source: Open-Meteo" })).toBeTruthy()
+  expect(screen.getByRole("link", { name: "Open-Meteo" })).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: "NWS" }))
-  expect(screen.getByRole("link", { name: "Source: NWS" })).toBeTruthy()
+  expect(screen.getByRole("link", { name: "NWS" })).toBeTruthy()
   expect(localStorage.getItem("ranch-weather-source")).toBe("nws")
 })
 it("keeps station observations visible with an unavailable provider", async () => {
@@ -105,7 +105,7 @@ it("reports a failed weather API refresh", async () => {
     .mockResolvedValue(new Response(null, { status: 503 }))
   renderWeather()
   await screen.findByRole("button", { name: /Outdoor.*60.8 °F/ })
-  fireEvent.click(screen.getByRole("button", { name: "Refresh" }))
+  fireEvent.click(screen.getByRole("button", { name: "Refresh weather" }))
   await screen.findByRole("alert")
   expect(screen.getByRole("button", { name: /Outdoor.*60.8 °F/ })).toBeTruthy()
 })
@@ -155,7 +155,7 @@ it("defaults to NWS when Open-Meteo is unavailable", async () => {
     })
   )
   renderWeather()
-  await screen.findByRole("heading", { name: "NWS forecast" })
+  await screen.findByRole("heading", { name: "Forecast" })
   expect(screen.getByRole("button", { name: "NWS" }).getAttribute("aria-pressed")).toBe("true")
 })
 
@@ -227,8 +227,8 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   expect(screen.getByText("Event").nextElementSibling?.textContent).toBe("—")
   expect(region.textContent).toContain("0.01 in/hr")
   expect(region.textContent).toContain("59 °F")
-  expect(region.textContent).toContain("Ranch station")
-  expect(region.textContent).toContain("ESE · 120°")
+  expect(region.textContent).not.toContain("Ranch station")
+  expect(region.textContent).toContain("ESE (120°)")
   expect(region.textContent).not.toContain("Open-Meteo")
   expect(region.textContent).not.toContain("68°")
   expect(screen.getByRole("button", { name: /Outdoor.*59 °F/ })).toBeTruthy()
@@ -238,7 +238,7 @@ it("keeps current conditions sourced from ranch sensors, including extra channel
   expect(screen.queryByText("Barn history")).toBeNull()
   expect(screen.queryByText(/location unconfirmed/i)).toBeNull()
   expect(screen.getByText("Last 24 hours")).toBeTruthy()
-  await screen.findByRole("heading", { name: "Source-reported battery state code" })
+  await screen.findByRole("heading", { name: "Battery status" })
   const wind = screen.getByRole("button", { name: /^Wind/ })
   fireEvent.click(wind)
   expect(wind.getAttribute("aria-expanded")).toBe("true")
@@ -261,7 +261,8 @@ it("shows a single receipt time with stale readings", async () => {
     })
   )
   renderWeather()
-  await screen.findByText(/Stale data · Received .*6:05/)
+  await screen.findByText("Stale data")
+  expect(screen.getByText(/Updated .*6:05/)).toBeTruthy()
   expect(screen.queryByText(/^Observed/)).toBeNull()
 })
 

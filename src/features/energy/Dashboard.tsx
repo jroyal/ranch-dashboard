@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from "react"
-import { ChartLineIcon, DatabaseIcon, TableIcon, TriangleAlertIcon } from "lucide-react"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-
+import { ChevronDown, TriangleAlertIcon } from "lucide-react"
+import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { DashboardData } from "@/types"
-import { formatNumber, formatKwh } from "./format"
+import { formatKwh, sum } from "./format"
 import { PowerSummary } from "./PowerSummary"
 import { ChartPanel } from "./panels"
 import { CurrentPowerChart, TodayChart } from "./current-charts"
@@ -17,16 +16,22 @@ import {
 } from "./history-charts"
 import { QualitySummary, UnusualDaysTable } from "./quality"
 
+type HistoryTab = "history" | "quality" | "unusual"
+export interface HistoryOptions {
+  tab?: HistoryTab
+  onTab?: (value: HistoryTab | undefined) => void
+}
 export function Dashboard({
+  tab,
+  onTab,
   data,
   refreshFailed,
 }: {
   data: DashboardData
   refreshFailed: boolean
-}) {
+} & HistoryOptions) {
   const offline = data.snapshot.online === false
   const previous = offline || data.snapshot.stale || refreshFailed || !data.snapshot.sample_time_utc
-  const totals = data.daily.days.flatMap((day) => (day.solar_kwh == null ? [] : [day.solar_kwh]))
   return (
     <>
       {(offline || data.snapshot.stale) && (
@@ -35,127 +40,102 @@ export function Dashboard({
           <AlertTitle>
             {offline ? "The solar inverter is offline" : "Readings are out of date"}
           </AlertTitle>
-          <AlertDescription>
-            The numbers below may have changed since the last reading.
-          </AlertDescription>
         </Alert>
       )}
       <PowerSummary data={data} previous={previous} />
-      <ChartPanel
-        title="Solar power and ranch use"
-        description="Compare the two lines to see when the panels produced more power than the ranch used. Times are local to the ranch."
-      >
+      <ChartPanel title="Solar power and ranch use">
         <TodayChart points={data.today.points} timezone={data.today.timezone} />
       </ChartPanel>
-      <EnergyDetails title="Battery, grid and technical details">
-        <div className="mt-4 grid gap-4 xl:grid-cols-2">
-          <ChartPanel
-            title="Power at the last reading"
-            description="Power in kilowatts (kW). One kilowatt equals 1,000 watts."
-          >
+      <EnergyDetails title="Battery and grid">
+        <div className="grid gap-4 xl:grid-cols-2">
+          <ChartPanel title="Power at the last reading">
             <CurrentPowerChart snapshot={data.snapshot} />
           </ChartPanel>
-          <ChartPanel
-            title="Battery and power today"
-            description="Battery level is on the right. Power is on the left."
-          >
+          <ChartPanel title="Battery and power today">
             <TodayChart points={data.today.points} timezone={data.today.timezone} detailed />
           </ChartPanel>
-          <p className="text-sm text-muted-foreground">
-            Source: {data.snapshot.source}. Daily counter scale:{" "}
-            {formatNumber(data.daily.energy_counter_scale, 1)}. Usage counters:{" "}
-            {data.daily.load_counter_candidates.join(", ") || "Unknown"}.
-          </p>
         </div>
       </EnergyDetails>
-      <EnergyDetails title="Energy history and data quality">
-        <div className="mt-4 grid min-w-0 grid-cols-1 gap-5">
-          {!data.daily.energy_counter_scale_validated && (
-            <p>
-              Historical energy totals are estimates. We haven’t verified the daily readings yet.
-            </p>
-          )}
-          {totals.length > 0 && (
-            <p>
-              Solar generated over {totals.length} recorded days:{" "}
-              {formatKwh(totals.reduce((sum, n) => sum + n, 0))}
-            </p>
-          )}
-          <section className="grid gap-5 xl:grid-cols-2">
-            <ChartPanel
-              title="Recent Daily Energy"
-              description="Solar energy and ranch use over the last 60 recorded days."
-            >
-              <DailyEnergyChart days={data.daily.days} />
-            </ChartPanel>
-            <ChartPanel
-              title="Battery highs and lows"
-              description="Highest and lowest battery levels each day for up to 90 days."
-            >
-              <BatteryHistoryChart days={data.battery.days} />
-            </ChartPanel>
-          </section>
-
-          <Tabs defaultValue="history" className="gap-4">
-            <TabsList className="max-w-full group-data-horizontal/tabs:h-auto">
-              <TabsTrigger value="history">
-                <ChartLineIcon data-icon="inline-start" className="hidden min-[390px]:block" />
-                History
-              </TabsTrigger>
-              <TabsTrigger value="quality">
-                <DatabaseIcon data-icon="inline-start" className="hidden min-[390px]:block" />
-                Data Quality
-              </TabsTrigger>
-              <TabsTrigger value="unusual">
-                <TableIcon data-icon="inline-start" className="hidden min-[390px]:block" />
-                Unusual Days
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="history" className="grid gap-5 xl:grid-cols-2">
-              <ChartPanel
-                title="Monthly Energy"
-                description="Solar energy and ranch use each month."
-              >
-                <MonthlyEnergyChart data={data} />
-              </ChartPanel>
-              <ChartPanel
-                title="Year To Date"
-                description="Running totals for solar energy and ranch use."
-              >
-                <YtdChart data={data} />
-              </ChartPanel>
-            </TabsContent>
-
-            <TabsContent value="quality" className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-              <ChartPanel
-                title="Coverage"
-                description="Daily sample coverage. The reference line marks 90%."
-              >
-                <QualityChart data={data} />
-              </ChartPanel>
-              <QualitySummary data={data} />
-            </TabsContent>
-
-            <TabsContent value="unusual">
-              <UnusualDaysTable data={data} />
-            </TabsContent>
-          </Tabs>
-        </div>
-      </EnergyDetails>
+      <section>
+        <button
+          type="button"
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between font-semibold"
+          aria-expanded={!!tab}
+          onClick={() => onTab?.(tab ? undefined : "history")}
+        >
+          Energy history
+          <ChevronDown aria-hidden className={tab ? "size-5 rotate-180" : "size-5"} />
+        </button>
+        {tab && <History data={data} tab={tab} onTab={onTab} />}
+      </section>
     </>
+  )
+}
+
+function History({ data, tab, onTab }: { data: DashboardData } & HistoryOptions) {
+  const totals = data.daily.days.flatMap((day) => (day.solar_kwh == null ? [] : [day.solar_kwh]))
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(value) => {
+        if (value === "quality" || value === "history" || value === "unusual") onTab?.(value)
+      }}
+      className="gap-4"
+    >
+      <TabsList aria-label="Energy history" className="max-w-full group-data-horizontal/tabs:h-11">
+        <TabsTrigger value="history">History</TabsTrigger>
+        <TabsTrigger value="quality">Data quality</TabsTrigger>
+        <TabsTrigger value="unusual">Unusual days</TabsTrigger>
+      </TabsList>
+      {!data.daily.energy_counter_scale_validated && (
+        <p className="text-sm text-amber-800 dark:text-amber-300">
+          Historical energy totals are estimates.
+        </p>
+      )}
+      <TabsContent value="history" className="space-y-4">
+        {totals.length > 0 && (
+          <p className="text-base">
+            <strong className="tabular-nums">{formatKwh(sum(totals))}</strong> of solar energy over{" "}
+            {totals.length} recorded {totals.length === 1 ? "day" : "days"}
+          </p>
+        )}
+        <div className="grid gap-4 xl:grid-cols-2">
+          <ChartPanel title="Daily energy">
+            <DailyEnergyChart days={data.daily.days} />
+          </ChartPanel>
+          <ChartPanel title="Battery highs and lows">
+            <BatteryHistoryChart days={data.battery.days} />
+          </ChartPanel>
+          <ChartPanel title="Monthly energy">
+            <MonthlyEnergyChart data={data} />
+          </ChartPanel>
+          <ChartPanel title="Year to date">
+            <YtdChart data={data} />
+          </ChartPanel>
+        </div>
+      </TabsContent>
+      <TabsContent value="quality" className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <ChartPanel title="Daily coverage">
+          <QualityChart data={data} />
+        </ChartPanel>
+        <QualitySummary data={data} />
+      </TabsContent>
+      <TabsContent value="unusual">
+        <UnusualDaysTable data={data} />
+      </TabsContent>
+    </Tabs>
   )
 }
 
 function EnergyDetails({ title, children }: { title: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
-    <details
-      className="rounded-2xl border p-4"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary className="cursor-pointer font-semibold">{title}</summary>
-      {open && children}
+    <details className="group min-w-0" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown aria-hidden className="size-5 group-open:rotate-180" />
+      </summary>
+      {open && <div className="mt-2 min-w-0 space-y-4">{children}</div>}
     </details>
   )
 }

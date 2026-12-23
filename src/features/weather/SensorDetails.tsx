@@ -1,3 +1,4 @@
+import { activePoint, isolatedPoint, squarePoint } from "@/components/chart-points"
 import { ArrowDown } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts"
 import { ChartContainer } from "@/components/ui/chart"
@@ -62,6 +63,23 @@ export function WindCompass({ direction }: { direction: number | null }) {
 }
 
 function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: string }) {
+  const labels: Record<string, string> = {
+    battery_state_code: "Battery status",
+    rain_day_mm: "Daily rain",
+    rain_month_mm: "Monthly rain",
+    rain_week_mm: "Weekly rain",
+    rain_year_mm: "Yearly rain",
+    rain_total_mm: "Total rainfall",
+    rain_event_mm: "Rain this event",
+    rain_rate_mm_h: "Rain rate",
+    solar_irradiance_w_m2: "Solar radiation",
+    wind_direction_deg: "Wind direction",
+    air_temperature_c: "Temperature",
+    relative_humidity_pct: "Humidity",
+    wind_gust_mps: "Gusts",
+    wind_speed_mps: "Wind speed",
+  }
+  const label = labels[sensor.metric] ?? sensor.label
   const unit = displayUnit(sensor.unit)
   const direction = sensor.metric === "wind_direction_deg" || sensor.unit === "degree"
   const rainfall = sensor.metric === "rain_rate_mm_h"
@@ -97,10 +115,7 @@ function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: 
       <YAxis domain={direction ? [0, 360] : ["auto", "auto"]} width={44} tickLine={false} />
       <Tooltip
         labelFormatter={(time) => dateTime(new Date(Number(time)).toISOString(), timezone)}
-        formatter={(value) => [
-          amount(typeof value === "number" ? value : null, unit),
-          sensor.label,
-        ]}
+        formatter={(value) => [amount(typeof value === "number" ? value : null, unit), label]}
         contentStyle={{
           background: "var(--popover)",
           color: "var(--popover-foreground)",
@@ -111,55 +126,60 @@ function SensorHistory({ sensor, timezone }: { sensor: StationSensor; timezone: 
     </>
   )
   return (
-    <section className="min-w-0 space-y-3 rounded-xl border bg-card p-3 sm:p-4">
+    <section className="min-w-0 space-y-3 py-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-medium">{sensor.label}</h3>
-        <span className="font-semibold tabular-nums">{amount(latest, unit)}</span>
-      </div>
-      {sensor.metric === "vapor_pressure_deficit_kpa" && (
-        <p className="text-sm text-muted-foreground">
-          Higher numbers mean the air can draw more moisture from plants and soil. Lower numbers
-          mean the air has less room for moisture.
-        </p>
-      )}
-      {direction && <WindCompass direction={latest} />}
-      {observed.length < 2 ? (
-        <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
-          {observed.length === 0
-            ? "No history available."
-            : "Only one historical reading is available."}
-        </p>
-      ) : (
-        <ChartContainer
-          config={config}
-          className="h-44 w-full aspect-auto"
-          aria-label={`${sensor.label} history in ${unit}`}
+        <h4
+          className="tile-label"
+          title={
+            sensor.metric === "vapor_pressure_deficit_kpa"
+              ? "Higher values mean the air can draw more moisture from plants and soil."
+              : undefined
+          }
         >
-          {rainfall ? (
-            <BarChart data={chartPoints} accessibilityLayer>
-              {chartAxes}
-              <Bar
-                dataKey="value"
-                fill="var(--color-value)"
-                isAnimationActive={false}
-                radius={[2, 2, 0, 0]}
-              />
-            </BarChart>
-          ) : (
-            <LineChart data={chartPoints} accessibilityLayer>
-              {chartAxes}
-              <Line
-                dataKey="value"
-                type={sensor.kind === "state" ? "stepAfter" : "linear"}
-                stroke={direction ? "#8b5cf6" : "var(--color-value)"}
-                strokeWidth={direction ? 0 : 2}
-                dot={direction || observed.length < 12}
-                connectNulls={false}
-                isAnimationActive={false}
-              />
-            </LineChart>
+          {label}
+          {unit && <span className="text-xs font-normal text-muted-foreground">{unit}</span>}
+        </h4>
+      </div>
+      {direction && <WindCompass direction={latest} />}
+      {observed.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No history available.</p>
+      ) : (
+        <>
+          {observed.length === 1 && (
+            <span className="text-xs text-muted-foreground">{amount(observed[0].value, unit)}</span>
           )}
-        </ChartContainer>
+          <ChartContainer
+            config={config}
+            className="h-44 w-full aspect-auto"
+            aria-label={`${label} history in ${unit}`}
+          >
+            {rainfall ? (
+              <BarChart data={chartPoints} accessibilityLayer>
+                {chartAxes}
+                <Bar
+                  dataKey="value"
+                  fill="var(--color-value)"
+                  isAnimationActive={false}
+                  maxBarSize={12}
+                />
+              </BarChart>
+            ) : (
+              <LineChart data={chartPoints} accessibilityLayer>
+                {chartAxes}
+                <Line
+                  dataKey="value"
+                  type="linear"
+                  stroke={direction ? "#8b5cf6" : "var(--color-value)"}
+                  strokeWidth={direction ? 0 : 2}
+                  dot={direction ? squarePoint : isolatedPoint}
+                  activeDot={activePoint}
+                  connectNulls={false}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            )}
+          </ChartContainer>
+        </>
       )}
     </section>
   )

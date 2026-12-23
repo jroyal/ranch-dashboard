@@ -51,7 +51,7 @@ describe("Station details", () => {
       sensors: [sensor],
     }
     render(<SensorDetails observation={observation} timezone="UTC" keys={[sensor.key]} />)
-    expect(screen.getByText("Only one historical reading is available.")).toBeTruthy()
+    expect(screen.getByLabelText("Temperature history in °F")).toBeTruthy()
     expect(screen.getByText("68 °F")).toBeTruthy()
     expect(screen.queryByRole("table", { hidden: true })).toBeNull()
     expect(screen.queryByText(/^Last reading/)).toBeNull()

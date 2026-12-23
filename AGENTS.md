@@ -1,6 +1,7 @@
 # Dashboard agent instructions
 
 Read the parent `/home/james/AGENTS.md` and the [workstream tracker](docs/workstreams.md).
+Read [dashboard design principles](docs/design-principles.md) before changing the interface. Apply them to related views.
 
 ## Work directly by default
 

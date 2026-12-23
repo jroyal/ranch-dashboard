@@ -101,3 +101,9 @@ The previous launcher remains at `~/.cache/ranch-dashboard-preview/serve.before-
 
 If the old launcher is unavailable, restore it from a local backup.
 Preserve the NAS originals, local cache and browser pin data.
+
+## Preview links
+
+The preview URL retains the photo, elevation overlay, opacity, boundary and pin visibility.
+It excludes pin names, coordinates, zoom and map position. Pins stay in the browser for that hostname.
+Select **Show more** to see pins after the first five.

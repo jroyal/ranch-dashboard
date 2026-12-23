@@ -1,4 +1,7 @@
-import { useId, useState } from "react"
+import { Reading } from "@/components/dashboard"
+import { StationTime } from "./StationTime"
+import { withDewPoint } from "./dewPoint"
+import { useId, useState, useMemo } from "react"
 import {
   Activity,
   Battery,
@@ -8,12 +11,11 @@ import {
   Warehouse,
   Caravan,
   Trees,
-  RadioTower,
   Sun,
   Thermometer,
   Wind,
 } from "lucide-react"
-import { sensorValue, stationStatusLine, measurement } from "./format"
+import { sensorValue, measurement } from "./format"
 import { SensorDetails, compassDirection } from "./SensorDetails"
 import type { Observation } from "./types"
 
@@ -38,21 +40,21 @@ const locations = [
     name: "Outdoor",
     stream: outdoor,
     icon: Trees,
-    color: "bg-sky-50 text-sky-800 dark:bg-[#102632] dark:text-sky-300",
-    metrics: ["air_temperature_c"],
+    color: "text-sky-800 dark:text-sky-300",
+    metrics: ["air_temperature_c", "relative_humidity_pct"],
   },
   {
     name: "Barn",
     stream: indoor,
     icon: Warehouse,
-    color: "bg-amber-50 text-amber-800 dark:bg-[#2a2119] dark:text-amber-300",
+    color: "text-amber-800 dark:text-amber-300",
     metrics: ["air_temperature_c", "relative_humidity_pct"],
   },
   {
     name: "Trailer",
     stream: "temp_humidity:1",
     icon: Caravan,
-    color: "bg-violet-50 text-violet-800 dark:bg-[#211c33] dark:text-violet-300",
+    color: "text-violet-800 dark:text-violet-300",
     metrics: ["air_temperature_c", "relative_humidity_pct", "battery_state_code"],
   },
 ].map((location) => ({
@@ -70,7 +72,7 @@ const primaryWidgets: Widget[] = [
     id: "wind",
     title: "Wind",
     icon: Wind,
-    color: "bg-indigo-50 text-indigo-800 dark:bg-[#1a2039] dark:text-indigo-300",
+    color: "text-indigo-800 dark:text-indigo-300",
     keys: ["wind_speed_mps", "wind_gust_mps", "wind_direction_deg"].map((metric) =>
       sensorKey(outdoor, metric)
     ),
@@ -81,21 +83,19 @@ const primaryWidgets: Widget[] = [
     ],
   },
   {
-    id: "humidity",
-    title: "Humidity",
+    id: "dew",
+    title: "Dew point",
     icon: Droplet,
-    color: "bg-cyan-50 text-cyan-800 dark:bg-[#10282d] dark:text-cyan-300",
-    keys: ["relative_humidity_pct", "vapor_pressure_deficit_kpa"].map((metric) =>
-      sensorKey(outdoor, metric)
-    ),
-    main: sensorKey(outdoor, "relative_humidity_pct"),
+    color: "text-cyan-800 dark:text-cyan-300",
+    keys: ["dew_point_c", "vapor_pressure_deficit_kpa"].map((metric) => sensorKey(outdoor, metric)),
+    main: sensorKey(outdoor, "dew_point_c"),
     secondary: [],
   },
   {
     id: "solar",
     title: "Solar radiation",
     icon: Sun,
-    color: "bg-amber-50 text-amber-800 dark:bg-[#2a2119] dark:text-amber-300",
+    color: "text-amber-800 dark:text-amber-300",
     keys: ["solar_irradiance_w_m2", "uv_index"].map((metric) => sensorKey(outdoor, metric)),
     main: sensorKey(outdoor, "solar_irradiance_w_m2"),
     secondary: [{ key: sensorKey(outdoor, "uv_index"), label: "UV index" }],
@@ -119,7 +119,7 @@ function direction(observation: Observation, key: string) {
   const value = sensor ? sensor.value : observation.measurements.wind_direction_deg?.value
   if (value == null || !Number.isFinite(value)) return "—"
   const normalized = ((value % 360) + 360) % 360
-  return `${compassDirection(normalized)} · ${Math.round(normalized) % 360}°`
+  return `${compassDirection(normalized)} (${Math.round(normalized) % 360}°)`
 }
 
 const rainfall = [
@@ -141,7 +141,7 @@ const rainWidget: Widget = {
   id: "rainfall",
   title: "Rainfall",
   icon: CloudRain,
-  color: "bg-sky-50 text-sky-800 dark:bg-[#102632] dark:text-sky-300",
+  color: "text-sky-800 dark:text-sky-300",
   keys: rainKeys,
   main: rainKeys[0],
   secondary: rainfall.slice(2).map(([metric, label]) => ({ key: sensorKey(rain, metric), label })),
@@ -164,7 +164,7 @@ function SensorWidget({
   const Icon = widget.icon
   const isRain = widget === rainWidget
   const value = currentValue(observation, widget.main)
-  const [number, ...unit] = value.replace(/%$/, " %").split(" ")
+
   return (
     <>
       <button
@@ -172,18 +172,14 @@ function SensorWidget({
         aria-expanded={open}
         aria-controls={id}
         onClick={onToggle}
-        className={`flex min-w-0 flex-col gap-2 rounded-2xl p-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-ring aria-expanded:ring-2 sm:p-4 ${widget.color}`}
+        className={`station-card flex flex-col gap-2 text-left cursor-pointer hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-expanded:ring-2 aria-expanded:ring-ring`}
       >
-        <span className="flex w-full items-start gap-1.5 text-sm font-semibold leading-5">
-          <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <span className="tile-label w-full items-start">
+          <Icon className={`mt-0.5 size-4 shrink-0 ${widget.color}`} aria-hidden />
           <span>
             {widget.id === "solar" ? (
               <>
                 Solar<span className="max-[380px]:sr-only"> radiation</span>
-              </>
-            ) : widget.id === "humidity" ? (
-              <>
-                <span className="max-sm:sr-only">Outdoor </span>Humidity
               </>
             ) : (
               widget.title
@@ -202,17 +198,13 @@ function SensorWidget({
           }
         >
           <span className="flex flex-wrap items-center justify-between gap-x-2 lg:flex-col lg:items-start">
-            <span className="flex flex-wrap items-baseline gap-x-1 text-2xl font-bold leading-tight tracking-tight text-foreground tabular-nums sm:text-3xl">
-              {number}{" "}
-              {unit.length > 0 && (
-                <span className="text-sm font-semibold tracking-normal">{unit.join(" ")}</span>
-              )}
+            <Reading value={value}>
               {isRain && (
                 <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">
                   today
                 </span>
               )}
-            </span>
+            </Reading>
             {isRain && (
               <span className="text-xs leading-5">
                 Rain rate{" "}
@@ -245,7 +237,7 @@ function SensorWidget({
           </span>
         </span>
       </button>
-      <div id={id} hidden={!open} className="col-span-full min-w-0 rounded-2xl border bg-card p-3">
+      <div id={id} hidden={!open} className="col-span-full min-w-0 py-2">
         {open && (
           <>
             <h3 className="mb-2 font-semibold">{widget.title} history</h3>
@@ -285,26 +277,27 @@ function additionalWidgets(observation: Observation): Widget[] {
           : main.metric === "air_temperature_c"
             ? Thermometer
             : Activity,
-      color: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/20 dark:text-fuchsia-300",
+      color: "text-fuchsia-700 dark:text-fuchsia-300",
       keys: sensors.map((sensor) => sensor.key),
       main: main.key,
       secondary: sensors
         .filter((sensor) => sensor.key !== main.key)
         .map((sensor) => ({
           key: sensor.key,
-          label: sensor.metric === "battery_state_code" ? "Battery state code" : sensor.label,
+          label: sensor.metric === "battery_state_code" ? "Battery" : sensor.label,
         })),
     }
   })
 }
 
 export function RightNow({
-  observation,
+  observation: raw,
   timezone,
 }: {
   observation: Observation
   timezone: string
 }) {
+  const observation = useMemo(() => withDewPoint(raw), [raw])
   const extra = additionalWidgets(observation)
   const [selected, setSelected] = useState<string>()
   const tile = (widget: Widget) => (
@@ -318,18 +311,13 @@ export function RightNow({
     />
   )
   return (
-    <section aria-labelledby="right-now-heading" className="space-y-4">
-      <h2 id="right-now-heading" className="text-2xl font-semibold tracking-tight">
-        Right now
-      </h2>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <RadioTower
-          aria-hidden
-          className="size-4 shrink-0 text-emerald-600 dark:text-emerald-300"
-        />{" "}
-        Ranch station · Ecowitt
+    <section aria-labelledby="right-now-heading" className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="right-now-heading" className="section-title">
+          Right now
+        </h2>
+        <StationTime observation={observation} timezone={timezone} />
       </div>
-      <p className="text-xs text-muted-foreground">{stationStatusLine(observation, timezone)}</p>
       {observation.error && (
         <p role="status" className="rounded-lg border border-destructive/30 p-3 text-sm">
           {observation.error}
@@ -342,11 +330,10 @@ export function RightNow({
         {tile(rainWidget)}
       </section>
       {extra.length > 0 && (
-        <details className="group rounded-2xl border bg-card dark:bg-[#111318]">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <details className="group">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
             More station sensors{" "}
             <span className="flex items-center gap-2 text-xs text-muted-foreground">
-              {extra.length} {extra.length === 1 ? "group" : "groups"}{" "}
               <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
             </span>
           </summary>

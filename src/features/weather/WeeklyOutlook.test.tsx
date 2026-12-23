@@ -46,14 +46,14 @@ it("groups NWS day and night by ranch-local dates and preserves missing bounds",
   ])
 })
 
-it("uses the explicit daily Open-Meteo minimum and reports the weekly extremes", () => {
+it("uses the explicit daily Open-Meteo minimum in the weekly range", () => {
   const provider = forecast("Open-Meteo", [
     { ...period("2026-12-22T06:00:00Z", 20, true), temperature_min_c: 10 },
     { ...period("2026-12-23T06:00:00Z", 25, true), temperature_min_c: 5 },
   ])
   render(<WeeklyOutlook forecast={provider} timezone="America/Chicago" />)
   expect(screen.getAllByRole("img", { name: /^Moon phase:/ })).toHaveLength(2)
-  expect(screen.getByText("Highs reaching 77°F, with a low of 41°F.")).toBeTruthy()
+  expect(screen.getByRole("heading", { name: "This week" })).toBeTruthy()
   expect(
     screen.getByRole("img", { name: "Low 41 degrees Fahrenheit, high 77 degrees Fahrenheit" })
   ).toBeTruthy()

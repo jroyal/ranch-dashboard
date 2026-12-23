@@ -8,12 +8,6 @@ const monthLabelFormatter = new Intl.DateTimeFormat(undefined, {
   year: "2-digit",
 })
 
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-})
 export function formatWatts(value: number | null | undefined) {
   if (!isFiniteNumber(value)) {
     return "n/a"
@@ -108,24 +102,24 @@ export function formatTime(value: number, timezone: string) {
   }).format(date)
 }
 
-export function formatDateTime(value: string) {
-  return dateTimeFormatter.format(new Date(value))
-}
-
-export function formatNullableDateTime(value: string | null) {
-  return value ? formatDateTime(value) : "n/a"
+export function formatNullableDateTime(value: string | null, timezone: string) {
+  if (!value) return "n/a"
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: timezone,
+  }).format(new Date(value))
 }
 
 export function roundForChart(value: number | null | undefined) {
-  return isFiniteNumber(value) ? Number(value.toFixed(2)) : 0
+  return isFiniteNumber(value) ? Number(value.toFixed(2)) : null
 }
 
 export function toKw(value: number) {
   return Number((value / 1000).toFixed(2))
-}
-
-export function clamp(value: number, minimum: number, maximum: number) {
-  return Math.min(maximum, Math.max(minimum, value))
 }
 
 export function sum(values: number[]) {
@@ -143,4 +137,23 @@ export function average(values: number[]) {
 
 export function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value)
+}
+
+// Match the ten-minute gap threshold in the production sample coverage calculation.
+export function withChartGaps<T, G>(
+  rows: T[],
+  timestamp: (row: T) => number,
+  maxInterval: number,
+  gap: (midpoint: number) => G
+) {
+  const result: (T | G)[] = []
+  rows.forEach((row, index) => {
+    if (index > 0) {
+      const previous = timestamp(rows[index - 1])
+      const current = timestamp(row)
+      if (current - previous > maxInterval) result.push(gap((previous + current) / 2))
+    }
+    result.push(row)
+  })
+  return result
 }

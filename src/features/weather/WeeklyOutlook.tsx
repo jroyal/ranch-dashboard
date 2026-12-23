@@ -93,7 +93,7 @@ function Range({ day, min, max }: { day: WeeklyDay; min: number; max: number }) 
       aria-label={`Low ${low == null ? "unavailable" : low + " degrees Fahrenheit"}, high ${high == null ? "unavailable" : high + " degrees Fahrenheit"}`}
     >
       <div
-        className={`absolute flex h-full items-center rounded-xl px-2 text-sm font-semibold tabular-nums text-[#241a11] ${single ? "justify-center" : "justify-between"} ${warm ? "bg-[#ffa36f]" : "bg-[#ffe08a]"}`}
+        className={`absolute flex h-full items-center rounded-sm px-2 text-sm font-semibold tabular-nums text-[#241a11] ${single ? "justify-center" : "justify-between"} ${warm ? "bg-[#ffa36f]" : "bg-[#ffe08a]"}`}
         style={{ left: inset(start - min), right: inset(max - end) }}
       >
         {single ? (
@@ -125,21 +125,15 @@ export function WeeklyOutlook({ forecast, timezone }: { forecast: Forecast; time
 
   return (
     <section className="min-w-0 space-y-3" aria-label={`${forecast.source} weekly forecast`}>
-      <header>
-        <h3 className="text-2xl font-semibold tracking-tight">This week</h3>
-        <p className="text-sm text-muted-foreground">
-          {highs.length ? `Highs reaching ${Math.max(...highs)}°F` : "Highs unavailable"}
-          {lows.length ? `, with a low of ${Math.min(...lows)}°F.` : ". Lows unavailable."}
-        </p>
-      </header>
+      <h3 className="text-lg font-semibold tracking-tight">This week</h3>
       <ul className="space-y-1.5">
         {days.map((day) => (
           <li
             key={day.date}
             className="grid grid-cols-[2rem_3.5rem_2.65rem_minmax(0,1fr)] items-center gap-1 sm:grid-cols-[2.75rem_4.25rem_3rem_minmax(0,1fr)] sm:gap-2"
           >
-            <div className="text-center font-mono leading-tight">
-              <div className="text-[10px] font-semibold uppercase tracking-wide">
+            <div className="text-center leading-tight">
+              <div className="text-[10px] font-semibold ">
                 {new Intl.DateTimeFormat(undefined, {
                   timeZone: timezone,
                   weekday: "short",
@@ -170,11 +164,8 @@ export function WeeklyOutlook({ forecast, timezone }: { forecast: Forecast; time
               {day.rain != null && day.rain > 0 && (
                 <>
                   {day.rain}%
-                  <div className="h-1 rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-cyan-500"
-                      style={{ width: `${day.rain}%` }}
-                    />
+                  <div className="h-1 bg-muted">
+                    <div className="h-full bg-cyan-500" style={{ width: `${day.rain}%` }} />
                   </div>
                 </>
               )}

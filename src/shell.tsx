@@ -1,3 +1,4 @@
+import { preference, savePreference } from "@/lib/preferences"
 import { useLayoutEffect, useState } from "react"
 import { Drawer } from "@base-ui/react/drawer"
 import { Link, Outlet, useRouterState } from "@tanstack/react-router"
@@ -13,7 +14,7 @@ const links = [
 ] as const
 
 function initialTheme() {
-  const stored = localStorage.getItem("ranch-theme")
+  const stored = preference("ranch-theme")
   return stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches
 }
 
@@ -39,7 +40,7 @@ export function DashboardShell() {
   function toggleTheme() {
     const next = !dark
     setDark(next)
-    localStorage.setItem("ranch-theme", next ? "dark" : "light")
+    savePreference("ranch-theme", next ? "dark" : "light")
   }
 
   return (
@@ -58,7 +59,7 @@ export function DashboardShell() {
       <Drawer.Root open={open} onOpenChange={setOpen} swipeDirection="left">
         <Drawer.Trigger
           aria-label="Open navigation"
-          className={`absolute top-4 left-3 z-20 grid size-11 place-items-center rounded-xl border bg-card text-foreground focus-visible:outline-2 ${fullMap ? "shadow-md" : "md:hidden"}`}
+          className={`absolute top-4 left-3 z-20 grid size-11 place-items-center rounded-xl bg-card text-foreground focus-visible:outline-2 ${fullMap ? "shadow-md" : "md:hidden"}`}
         >
           <Menu aria-hidden className="size-5" />
         </Drawer.Trigger>
@@ -84,7 +85,7 @@ export function DashboardShell() {
         className={
           fullMap
             ? "h-full focus:outline-none"
-            : "mx-auto w-full min-w-0 max-w-7xl px-4 py-6 focus:outline-none sm:px-8 sm:py-9"
+            : "mx-auto w-full min-w-0 max-w-7xl px-4 py-4 focus:outline-none sm:px-8 md:py-6"
         }
       >
         <Outlet />
@@ -114,17 +115,16 @@ function Navigation({
         </span>
         <span className="flex flex-col">
           <span className="font-semibold tracking-tight">Ranch</span>
-          <span className="text-xs text-muted-foreground">Administration</span>
         </span>
       </Link>
-      <nav aria-label="Main navigation" className="mt-6 flex w-full flex-col gap-1">
+      <nav aria-label="Main navigation" className="mt-3 flex w-full flex-col gap-1">
         {links.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             onClick={onNavigate}
             to={to}
             activeOptions={{ exact: true }}
-            className="flex min-h-12 md:min-h-10 min-w-0 items-center gap-3 rounded-lg px-3 font-medium md:text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 font-medium md:text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-ring"
             activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
@@ -132,12 +132,12 @@ function Navigation({
           </Link>
         ))}
       </nav>
-      <div className="mt-auto border-t pt-4">
+      <div className="mt-auto pt-4">
         <Button
           variant="ghost"
           onClick={toggleTheme}
           aria-label={dark ? "Use light theme" : "Use dark theme"}
-          className="h-10 gap-3 w-full justify-start"
+          className="h-11 gap-3 w-full justify-start"
         >
           {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           <span>{dark ? "Light theme" : "Dark theme"}</span>
