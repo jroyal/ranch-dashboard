@@ -1,4 +1,4 @@
-import { MoonIcon } from "./MoonPhaseSection"
+import { MoonIcon } from "./MoonIcon"
 import type { Forecast, ForecastPeriod } from "./types"
 import { WeatherIcon } from "./WeatherIcon"
 

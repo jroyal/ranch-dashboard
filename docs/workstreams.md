@@ -131,3 +131,9 @@ The rain preview serves version `b7c426ac`. All station cards use one button lay
 Checks, 29 tests and the build passed. Chromium confirmed aligned readings at 320 and 390 pixels.
 All seven primary history panels opened below their rows at 320, 390 and 1440 pixels.
 Both preview addresses required Access for Weather, the script and the API. Production remains unchanged.
+
+## Weekly moon phases, 2026-12-23
+
+The rain preview serves version `a994ceca`. Only the weekly forecast shows moon phases.
+Checks, all 29 tests and the build passed. Both preview addresses required Access for Weather, the API and the script.
+Production remains unchanged.

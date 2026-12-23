@@ -133,7 +133,8 @@ it("marks a ranch-local date boundary and preserves missing hourly readings", as
     screen
       .getByRole("region", { name: "Next 24 hours" })
       .querySelectorAll('svg[aria-label^="Moon phase:"]')
-  ).toHaveLength(2)
+  ).toHaveLength(0)
+  expect(screen.queryByRole("heading", { name: "Moon phase" })).toBeNull()
   expect(screen.getByLabelText("Tuesday")).toBeTruthy()
   expect(screen.getByLabelText(/Unknown condition|—, Clear/)).toBeTruthy()
 })
