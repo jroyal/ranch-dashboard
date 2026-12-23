@@ -13,6 +13,12 @@ Keep workers.dev and preview URLs disabled.
 
 Royal Ranch Dashboard protects the entire hostname for 720 hours per login.
 Its allow policy copies the group and explicit email from Royal Ranch Uploads at launch.
+Royal Ranch Dashboard Family is a separate Allow policy with three individual email addresses at precedence 2.
+It applies only to the dashboard. The original Allow policy remains at precedence 1.
+To change family access, edit the email list in Cloudflare Access under Royal Ranch Dashboard.
+To roll back this addition, remove only Royal Ranch Dashboard Family from the dashboard.
+Confirm the original policy remains and repeat the signed-out and upload checks.
+
 Review both applications when membership rules change. Policy changes do not automatically propagate.
 Royal Ranch Ecowitt uploads bypasses Access only for `/api/ingest/ecowitt/*`.
 The origin checks each hub token. Capture stays disabled.
