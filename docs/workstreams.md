@@ -81,3 +81,9 @@ Both hubs supplied five accepted observations each in five consecutive minutes. 
 All five map layers returned PNG images locally. Signed-out requests redirected to Access.
 The frontend checks, 22 frontend tests, three map tests, 47 backend tests and deployment dry run passed.
 See [recovery and validation](production.md).
+
+## Weather, 2026-12-23
+
+Weather calculates the moon phase and illumination each minute with Astronomy Engine.
+The next full and new moon dates use ranch time.
+Checks, all 23 tests and the production build passed. Browser review and deployment remain pending.

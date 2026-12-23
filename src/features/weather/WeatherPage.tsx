@@ -10,6 +10,7 @@ import { useWeather } from "./useWeather"
 import { WeeklyOutlook } from "./WeeklyOutlook"
 import { WeatherIcon } from "./WeatherIcon"
 import { RightNow } from "./RightNow"
+import { MoonPhaseSection } from "./MoonPhaseSection"
 
 function upcomingHours(forecast: Forecast) {
   const now = Date.now()
@@ -138,6 +139,7 @@ function Outlook({ data }: { data: WeatherData }) {
   return (
     <div className="space-y-6">
       <RightNow observation={data.observation} timezone={data.timezone} />
+      <MoonPhaseSection timezone={data.timezone} />
       <section
         aria-label="Forecast"
         className="-mx-4 min-w-0 space-y-8 bg-card px-5 py-5 sm:mx-0 sm:rounded-2xl sm:border sm:px-6 dark:bg-black"
